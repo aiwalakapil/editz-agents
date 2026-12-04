@@ -1,5 +1,7 @@
 # One reel, start to finish (example)
 
+> Shortcut: Claude Code mein `/meeting <idea>` ye saare steps ek saath chala deta hai. Neeche manual tareeka hai, ek-ek agent ke saath.
+
 Niche: phone video editing for beginners. Free gift: a PDF of 7 caption styles. Keyword: STYLE.
 
 1. **research-agent**
