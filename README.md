@@ -1,54 +1,83 @@
 # Editz Agents 🤖
 
-**Akele creator ki poori AI team: 6 Claude agents.** Research se DM tak, har kaam ka ek agent.
+**Akele creator ki poori AI team.** Ek line likho: `/meeting`. Team call pe aati hai, har agent apna kaam report karta hai, aur tumhe ek ready **Reel Pack** milta hai: idea, script, voice text, DM automation, edit plan.
 
-Free pack from **@editz.by.kapil** (Instagram) · by AI Wala Kapil. Works in Hindi, Hinglish and English.
+Free pack from **@editz.by.kapil** (Instagram) · by AI Wala Kapil. Hindi, Hinglish and English.
 
-⭐ Free hai. Kaam aaye to repo ko star kar do.
+⭐ Free hai. Kaam aaye toh repo ko star kar do.
 
-| # | Agent | Kya karta hai | Tool |
+```
+> /meeting client ke changes pe reel
+
+🟢 Meeting shuru · Editz AI Team
+📢 🔍 Research Agent: Boss, skit format sabse zyada chal raha hai...
+📢 ✍️ Script Agent: Boss, 50 second ka script ready...
+📢 💬 DM Agent: Boss, CLIENT keyword ka flow ready, follow gate laga diya...
+✅ Meeting khatam · Reel Pack: reels/2026-12-04-client/
+```
+Full demo: [`examples/meeting-demo.md`](examples/meeting-demo.md) · Example Reel Pack: [`examples/reel-pack-client/`](examples/reel-pack-client/)
+
+## Team
+| | Agent | Kya karta hai | Tool |
 |---|---|---|---|
-| 1 | `research-agent` | Competitors ki top reels se pattern nikaalta hai: kya chal raha hai, kya flop. 5 reel ideas deta hai | Claude |
-| 2 | `script-agent` | 20–35 sec ki Hinglish script: hook, screen text, motivation line, comment CTA, caption, YT version | Claude |
-| 3 | `voice-agent` | Script ko ElevenLabs-ready banata hai (Devanagari, tags, numbers as words) | ElevenLabs |
-| 4 | `visual-agent` | Product photo se Google Flow prompts: model wali images + 8 sec videos, credits estimate | Google Flow |
-| 5 | `editor-agent` | Edit plan + Claude se edit (AWK Studio skills) ya phone pe Edits app ke steps | Claude Code / Edits |
-| 6 | `dm-agent` | Comment-to-DM setup: keywords, replies, DM text, safety rules | GrowDM (our own tool) |
+| 🔍 | `research-agent` | Competitors ki hit reels ka pattern: frame 1, hook, format. 3–5 reel ideas | Claude |
+| ✍️ | `script-agent` | Hinglish script (talking head / screen / **AI team skit**), caption, YT Shorts version | Claude |
+| 🎙️ | `voice-agent` | ElevenLabs-ready text, har character ki alag voice, credits count | ElevenLabs |
+| 🎨 | `visual-agent` | Product photo se Google Flow image + video prompts | Google Flow |
+| ✂️ | `editor-agent` | Edit plan + Claude se edit (AWK Studio) ya phone pe Edits app ke steps | Claude Code / Edits |
+| 💬 | `dm-agent` | Comment-to-DM flow: replies, welcome DM, **follow gate**, main DM, follow-up | GrowDM (our own tool) |
 
-## Install (Mac, Windows, Linux)
-These are **Claude Code subagents**: plain `.md` files. You need [Claude Code](https://claude.com/claude-code) (paid Claude plan).
+Plus 2 commands: **`/meeting`** (poori team ek saath) and **`/editz-setup`** (1 minute ka profile, taaki agents tumhe yaad rakhein).
 
-**Option A: ZIP (no Git)**
-1. Green **Code** button → **Download ZIP** → unzip.
-2. Copy all files from the `agents` folder into:
-   - Mac / Linux: `~/.claude/agents/`
-   - Windows: `C:\Users\<your-name>\.claude\agents\`
-3. Restart Claude Code. Type `/agents` to see them.
+## Start karo: 3 tareeke
 
-**Option B: Git**
+### 1. Phone / browser pe (sabse aasaan, Claude Code nahi chahiye)
+Claude app mein ek Project banao aur [`claude-app/PROJECT_INSTRUCTIONS.md`](claude-app/PROJECT_INSTRUCTIONS.md) ka box paste karo. Phir chat mein likho: **meeting**.
+
+### 2. Claude Code, ek line mein (laptop)
+Pehle [Claude Code](https://claude.com/claude-code) install karo (paid Claude plan chahiye). Phir:
+
+**Windows (PowerShell):**
+```powershell
+irm https://raw.githubusercontent.com/aiwalakapil/editz-agents/main/install.ps1 | iex
+```
+**Mac / Linux:**
 ```bash
-git clone https://github.com/aiwalakapil/editz-agents.git
-cd editz-agents && bash install.sh        # Mac / Linux
-# Windows PowerShell: .\install.ps1
+curl -fsSL https://raw.githubusercontent.com/aiwalakapil/editz-agents/main/install.sh | bash
 ```
 
-## Use it
-Just talk to Claude Code:
+### 3. ZIP / Git (manual)
+Green **Code** button → **Download ZIP** → unzip → `install.ps1` (Windows) ya `bash install.sh` (Mac). Ya `agents/*.md` ko `~/.claude/agents/` mein aur `commands/*.md` ko `~/.claude/commands/` mein copy karo.
+
+## Pehli meeting (Claude Code)
+```bash
+mkdir my-reels && cd my-reels
+claude
 ```
-research-agent: mere niche "phone video editing" ke liye ye 3 creators study karo: @___ @___ @___
-script-agent: idea #2 pe 25 sec ki reel likho, keyword STYLE
-voice-agent: is script ko ElevenLabs ke liye ready karo
-visual-agent: is perfume photo se ladki aur couple wala ad banao
-editor-agent: raw.mov ka edit plan banao aur Instagram + YouTube export do
-dm-agent: keyword STYLE ke liye DM setup likho, PDF link ___
+Phir type karo:
 ```
-Full flow for one reel: `examples/one-reel-flow.md`.
+/editz-setup                      ← sirf pehli baar (5 sawaal)
+/meeting aaj ki reel ka idea      ← har reel ke liye
+```
+Har reel ka folder `reels/<date>-<idea>/` mein banta hai: `00-START-HERE.md` (checklist), `01-research.md`, `02-script.md`, `03-voice.md`, `04-visuals.md`, `05-dm.md`, `06-edit-plan.md`, `07-free-gift.md` (free PDF ka content). Jo file ki zarurat nahi (jaise tum khud bologe toh voice), wo nahi banti.
+
+Ek hi agent chahiye? Seedha bulao:
+```
+script-agent: idea #2 pe 30 sec ki reel likho, keyword STYLE
+dm-agent: keyword CLIENT ka flow banao, follow gate ke saath, PDF link ___
+```
+
+## Kuch kaam nahi kar raha?
+- `/meeting` nahi dikh raha → Claude Code band karke dobara kholo. Check: `~/.claude/commands/meeting.md` hai?
+- Agents nahi dikh rahe → `/agents` type karo. List mein na ho toh installer dobara chalao.
+- Windows pe script block ho gayi → PowerShell mein: `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`, phir dobara.
+- Agent baar-baar wahi sawaal puchh raha hai → `/editz-setup` chalao, `editz-profile.md` ban jaayega.
 
 ## Sach bhi jaan lo
-- **Post khud karo.** These agents don't auto-post; reach and trust both drop with blind auto-posting.
-- **Har output check karo.** AI makes mistakes; the final call is yours.
-- **Paid parts:** Claude Code needs a paid Claude plan. ElevenLabs and Google Flow have free tiers with limits. AWK Studio's editing skills currently need macOS.
-- Use only photos, footage and music you own or have a licence for. Add Instagram's **AI info** label on AI visuals.
+- **Post khud karo.** Agents post nahi karte, DM nahi bhejte, credits kharch nahi karte. Final check tumhara.
+- **Har output check karo.** AI galti kar sakta hai.
+- **Paid parts:** Claude Code ke liye paid Claude plan. ElevenLabs aur Google Flow ke free tiers limited hain. AWK Studio ki editing skills abhi macOS pe chalti hain.
+- Sirf apni ya licensed photos, footage aur music. AI voice/visual ho toh Instagram ka **AI info** label lagao. Skit ho toh caption mein bata do.
 
 ## Related
 - **AWK Studio** (free Claude Code editing skills): https://github.com/aiwalakapil/awk-studio
