@@ -1,0 +1,15 @@
+# Editz profile
+- Naam (sign-off):
+- Instagram handle:
+- YouTube channel (optional):
+- Niche:
+- Viewer (kaun dekhta hai):
+- Language: Hinglish
+- Reel style: face / faceless + AI voice / skit
+- Keyword style: (jaise ek CAPS word: CLIENT, THUMB)
+- Pasand ke creators:
+- Mere last 5 reels ke views (optional):
+- Follow gate in DM automation: haan / nahi
+- DM tool: GrowDM
+- Skit cast (agar series hai): Boss = ..., Research = ..., ...
+- Rules: sirf apne / licensed clips aur music · AI use ho toh bata do
