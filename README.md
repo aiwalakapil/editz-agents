@@ -34,31 +34,59 @@ Plus 2 commands: **`/meeting`** (poori team ek saath) and **`/editz-setup`** (1 
 ### 1. Phone / browser pe (sabse aasaan, Claude Code nahi chahiye)
 Claude app mein ek Project banao aur [`claude-app/PROJECT_INSTRUCTIONS.md`](claude-app/PROJECT_INSTRUCTIONS.md) ka box paste karo. Phir chat mein likho: **meeting**.
 
-### 2. Claude Code, ek line mein (laptop)
-Pehle [Claude Code](https://claude.com/claude-code) install karo (paid Claude plan chahiye). Phir:
+### 2. Laptop pe Claude Code (bilkul shuru se, 5 steps)
+📄 Photo wali step-by-step guide: [`guide/Editz_Agents_Setup_Guide.pdf`](guide/Editz_Agents_Setup_Guide.pdf)
 
-**Windows (PowerShell):**
+**Pehle ye chahiye:** paid Claude plan (Pro ya Max; free plan pe Claude Code nahi chalta) · Windows 10/11 ya Mac · internet.
+
+**Step 1: Terminal kholo**
+- Windows: Start → **PowerShell** likho → kholo. (CMD nahi, PowerShell.)
+- Mac: Spotlight (Cmd + Space) → **Terminal**.
+
+**Step 2: Claude Code install karo** (official command, ek line copy-paste → Enter)
+
+Windows (PowerShell):
+```powershell
+irm https://claude.ai/install.ps1 | iex
+```
+Mac / Linux:
+```bash
+curl -fsSL https://claude.ai/install.sh | bash
+```
+Install ke baad terminal **band karke naya kholo**, phir check karo: `claude --version` (version number aana chahiye).
+
+**Step 3: Editz team install karo**
+
+Windows (PowerShell):
 ```powershell
 irm https://raw.githubusercontent.com/aiwalakapil/editz-agents/main/install.ps1 | iex
 ```
-**Mac / Linux:**
+Mac / Linux:
 ```bash
 curl -fsSL https://raw.githubusercontent.com/aiwalakapil/editz-agents/main/install.sh | bash
+```
+"Editz AI team install ho gayi!" dikhna chahiye.
+
+**Step 4: Login karo (sirf pehli baar)**
+1. Terminal mein likho `claude` → Enter.
+2. Login maange toh: **"Claude account with subscription"** chuno (arrow keys + Enter).
+3. Browser khulega → claude.ai pe sign in → **Authorize**.
+4. Browser na khule: terminal mein dikh raha link copy karke browser mein kholo. Code mile toh terminal mein paste karo → Enter.
+5. Baad mein account badalna ho toh Claude ke andar likho: `/login`
+
+**Step 5: Pehli meeting**
+Claude ke andar (`❯` ke aage) likho:
+```
+/editz-setup                      ← sirf pehli baar (5 sawaal)
+/meeting aaj ki reel ka idea      ← har reel ke liye
 ```
 
 ### 3. ZIP / Git (manual)
 Green **Code** button → **Download ZIP** → unzip → `install.ps1` (Windows) ya `bash install.sh` (Mac). Ya `agents/*.md` ko `~/.claude/agents/` mein aur `commands/*.md` ko `~/.claude/commands/` mein copy karo.
 
-## Pehli meeting (Claude Code)
-```bash
-mkdir my-reels && cd my-reels
-claude
-```
-Phir type karo:
-```
-/editz-setup                      ← sirf pehli baar (5 sawaal)
-/meeting aaj ki reel ka idea      ← har reel ke liye
-```
+## Reel Pack mein kya milta hai
+Tip: reels ke liye ek alag folder rakho (`mkdir my-reels`, `cd my-reels`, phir `claude`).
+
 Har reel ka folder `reels/<date>-<idea>/` mein banta hai: `00-START-HERE.md` (checklist), `01-research.md`, `02-script.md`, `03-voice.md`, `04-visuals.md`, `05-dm.md`, `06-edit-plan.md`, `07-free-gift.md` (free PDF ka content). Jo file ki zarurat nahi (jaise tum khud bologe toh voice), wo nahi banti.
 
 Ek hi agent chahiye? Seedha bulao:
@@ -68,7 +96,17 @@ dm-agent: keyword CLIENT ka flow banao, follow gate ke saath, PDF link ___
 ```
 
 ## Kuch kaam nahi kar raha?
-- `/meeting` nahi dikh raha → Claude Code band karke dobara kholo. Check: `~/.claude/commands/meeting.md` hai?
+| Screen pe dikha | Matlab | Kya karo |
+|---|---|---|
+| `claude : The term 'claude' is not recognized` / `command not found` | Install ke baad terminal purana hai, ya install poora nahi hua | Terminal band karke naya kholo. Phir bhi na chale toh Step 2 dobara chalao |
+| `'irm' is not recognized` | Tum CMD mein ho | **PowerShell** kholo, wahan chalao |
+| `Not logged in · Please run /login` | Login nahi hua | `claude` ke andar `/login` likho (aage kuch nahi, sirf `/login`) → Step 4 |
+| `Unknown command: /editz-setup` | Editz team install nahi hui, ya Claude purana khula hai | Step 3 chalao → `/exit` → dobara `claude` |
+| Login ke baad bhi kaam nahi | Free plan pe Claude Code nahi chalta | Pro/Max plan chahiye. Bina plan: upar wala **Phone** tareeka use karo |
+
+Aur:
+- `/meeting` nahi dikh raha → Claude band karke dobara kholo. Check: `~/.claude/commands/meeting.md` hai?
+- Health check: terminal mein `claude doctor`.
 - Agents nahi dikh rahe → `/agents` type karo. List mein na ho toh installer dobara chalao.
 - Windows pe script block ho gayi → PowerShell mein: `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`, phir dobara.
 - Agent baar-baar wahi sawaal puchh raha hai → `/editz-setup` chalao, `editz-profile.md` ban jaayega.
