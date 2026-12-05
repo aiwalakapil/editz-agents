@@ -25,7 +25,7 @@ If MISSING, print these steps and stop:
    Windows (PowerShell):
    $k = Read-Host "ElevenLabs key paste karo" -AsSecureString; [Environment]::SetEnvironmentVariable("ELEVENLABS_API_KEY", [Net.NetworkCredential]::new("", $k).Password, "User"); Remove-Variable k; "Key save ho gayi"
    Mac (Terminal):
-   read -s -p "ElevenLabs key paste karo: " k; echo "export ELEVENLABS_API_KEY=\"$k\"" >> ~/.zshrc; unset k; echo " Key save ho gayi"
+   printf "ElevenLabs key paste karo: "; read -s k; echo; echo "export ELEVENLABS_API_KEY=\"$k\"" >> ~/.zshrc; unset k; echo "Key save ho gayi"
    ⚠️ Key ko akele terminal mein paste karke Enter mat dabana. Wo screen aur history mein save ho jaati hai.
 5. Saare terminal band karo → naya terminal → claude → /voice-setup dobara
 ```
