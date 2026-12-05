@@ -102,7 +102,7 @@ Bina iske bhi sab chalta hai (Voice Agent text deta hai, tum elevenlabs.io pe pa
 ```powershell
 $k = Read-Host "ElevenLabs key paste karo" -AsSecureString; [Environment]::SetEnvironmentVariable("ELEVENLABS_API_KEY", [Net.NetworkCredential]::new("", $k).Password, "User"); Remove-Variable k; "Key save ho gayi"
 ```
-Mac: `read -s -p "ElevenLabs key paste karo: " k; echo "export ELEVENLABS_API_KEY=\"$k\"" >> ~/.zshrc; unset k`
+Mac: `printf "ElevenLabs key paste karo: "; read -s k; echo; echo "export ELEVENLABS_API_KEY=\"$k\"" >> ~/.zshrc; unset k; echo "Key save ho gayi"`
 
 ⚠️ Line mein `ELEVENLABS_API_KEY` waise hi rehne do, sirf poochne pe key paste karo. Key kabhi chat mein ya akele terminal mein paste mat karo.
 
