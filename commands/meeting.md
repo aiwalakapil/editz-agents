@@ -40,7 +40,7 @@ Use the Agent tool with each `subagent_type` below, in this order. In each promp
 4. `visual-agent` → `04-visuals.md` (only if the reel needs AI images/video, B-roll or a thumbnail image; else print "📢 🎨 **Visual Agent:** Is reel mein AI visuals ki zarurat nahi ✅" and make no file)
 5. `dm-agent` → `05-dm.md` + `07-free-gift.md` (the content of the free PDF/guide)
 6. `editor-agent` → `06-edit-plan.md`
-Agents 3, 4 and 5 only need the script, so you may run them at the same time.
+Agents 3, 4 and 5 only need the script, so you may run them at the same time. The voice-agent never spends credits; if `editz-profile.md` has a `Voice cast` (ElevenLabs connected), put "Type /voice to make the audio" in the close-out Next step.
 
 After each agent returns, print ONLY its meeting line exactly as it wrote it, like a chat:
 ```
@@ -57,7 +57,7 @@ Hook: ...
 Keyword: ...
 ## Aaj ka kaam (checklist)
 - [ ] "Boss verify karo" list check karo (02-script.md)
-- [ ] Record yourself / generate voice (03-voice.md)
+- [ ] Record yourself / generate voice (03-voice.md, or type /voice if ElevenLabs is connected)
 - [ ] Visuals (04-visuals.md)
 - [ ] Edit (06-edit-plan.md)
 - [ ] Free gift PDF banao (07-free-gift.md) → Drive → "Anyone with the link"
@@ -93,5 +93,6 @@ Never post, send DMs or spend credits yourself. The Boss checks everything befor
 - Follow gate in DM automation: haan / nahi
 - DM tool: GrowDM
 - Skit cast (agar series hai): Boss = ..., Research = ..., ...
+- Voice cast (ElevenLabs, /voice-setup se): ...
 - Rules: sirf apne / licensed clips aur music · AI use ho toh bata do
 ```
