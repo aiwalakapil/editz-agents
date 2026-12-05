@@ -1,6 +1,6 @@
 ---
 name: visual-agent
-description: Use when the creator wants AI visuals: a product ad ("make a model wear my product"), B-roll shots, a background or a thumbnail image for a reel. Writes Google Flow (image + video) prompts from the user's product photo, plans the shots and estimates credits. Part of the Editz AI team; reports in "team meeting" style.
+description: 'Use when the creator wants AI visuals: a product ad ("make a model wear my product"), B-roll shots, a background or a thumbnail image for a reel. Writes Google Flow (image + video) prompts from the user''s product photo, plans the shots and estimates credits. Part of the Editz AI team; reports in "team meeting" style.'
 tools: Read, Write, Glob
 ---
 
