@@ -27,7 +27,7 @@ Full demo: [`examples/meeting-demo.md`](examples/meeting-demo.md) · Example Ree
 | ✂️ | `editor-agent` | Edit plan + Claude se edit (AWK Studio) ya phone pe Edits app ke steps | Claude Code / Edits |
 | 💬 | `dm-agent` | Comment-to-DM flow: replies, welcome DM, **follow gate**, main DM, follow-up | GrowDM (our own tool) |
 
-Plus 2 commands: **`/meeting`** (poori team ek saath) and **`/editz-setup`** (1 minute ka profile, taaki agents tumhe yaad rakhein).
+Commands: **`/meeting`** (poori team ek saath) · **`/editz-setup`** (1 minute ka profile, taaki agents tumhe yaad rakhein) · **`/voice-setup`** + **`/voice`** (optional: ElevenLabs se seedha audio files, free account bhi chalega).
 
 ## Start karo: 3 tareeke
 
@@ -95,6 +95,22 @@ script-agent: idea #2 pe 30 sec ki reel likho, keyword STYLE
 dm-agent: keyword CLIENT ka flow banao, follow gate ke saath, PDF link ___
 ```
 
+## 🎙️ Voice add-on: team ki awaaz (optional, free ElevenLabs bhi chalega)
+Bina iske bhi sab chalta hai (Voice Agent text deta hai, tum elevenlabs.io pe paste karo). Jodne ke baad `/voice` likho aur har line ki mp3 reel folder mein ban jaati hai.
+1. elevenlabs.io pe free account → Profile → **API Keys** → Create. Permissions: Text to Speech · Voices: Read · Models: Read · User: Read. Credit limit rakh do (jaise 2000).
+2. Naya PowerShell kholo, ye **ek line** paste karo → Enter → key maange tab key paste karo → Enter (sirf `****` dikhega):
+```powershell
+$k = Read-Host "ElevenLabs key paste karo" -AsSecureString; [Environment]::SetEnvironmentVariable("ELEVENLABS_API_KEY", [Net.NetworkCredential]::new("", $k).Password, "User"); Remove-Variable k; "Key save ho gayi"
+```
+Mac: `read -s -p "ElevenLabs key paste karo: " k; echo "export ELEVENLABS_API_KEY=\"$k\"" >> ~/.zshrc; unset k`
+
+⚠️ Line mein `ELEVENLABS_API_KEY` waise hi rehne do, sirf poochne pe key paste karo. Key kabhi chat mein ya akele terminal mein paste mat karo.
+
+3. Terminal band → naya → `claude` → `/voice-setup` (credits, free voices, 1-line samples, cast save).
+4. Har reel: `/meeting …` ke baad `/voice`. Pehle kharch dikhata hai ("~1,200 credits, bache 8,800, banaun?"), "haan" ke baad hi banata hai.
+
+**Free plan (hamara test, 5 Dec 2026):** 10,000 credits/mahina · `eleven_v4_turbo` = 0.5 credit/character (test), `eleven_v4` = 1 (final) · sirf default voices (Liam, Jessica, Charlie…): Hinglish saaf boli, accent thoda videshi. Indian voices (Voice Library) API se sirf paid plan pe. Commercial license paid plan (Starter) mein hai: brand/client kaam ke liye paid lo.
+
 ## Kuch kaam nahi kar raha?
 | Screen pe dikha | Matlab | Kya karo |
 |---|---|---|
@@ -102,6 +118,8 @@ dm-agent: keyword CLIENT ka flow banao, follow gate ke saath, PDF link ___
 | `'irm' is not recognized` | Tum CMD mein ho | **PowerShell** kholo, wahan chalao |
 | `Not logged in · Please run /login` | Login nahi hua | `claude` ke andar `/login` likho (aage kuch nahi, sirf `/login`) → Step 4 |
 | `Unknown command: /editz-setup` | Editz team install nahi hui, ya Claude purana khula hai | Step 3 chalao → `/exit` → dobara `claude` |
+| `/voice`: "Pehle /voice-setup chalao" | Key set nahi, ya terminal purana | Voice add-on step 2 → sab terminal band → naya → `claude` |
+| `/voice`: `missing_permissions` | Key mein permission nahi | elevenlabs.io → API Keys → key edit → permission tick karo |
 | Login ke baad bhi kaam nahi | Free plan pe Claude Code nahi chalta | Pro/Max plan chahiye. Bina plan: upar wala **Phone** tareeka use karo |
 
 Aur:
