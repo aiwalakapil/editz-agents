@@ -1,10 +1,26 @@
 # Editz Agents 🤖
 
-**Akele creator ki poori AI team.** Ek line likho: `/meeting`. Team call pe aati hai, har agent apna kaam report karta hai, aur tumhe ek ready **Reel Pack** milta hai: idea, script, voice text, DM automation, edit plan.
+**Akele creator ki poori AI team.** Ek line likho: `/meeting`. Team call pe aati hai, har agent apna kaam report karta hai, aur tumhe ek ready **Reel Pack** milta hai: idea, script, voice text, visuals, DM automation, edit plan.
+
+<p align="center"><img src="docs/meeting.png" width="760" alt="Editz AI team meeting: Research, Script, Voice, Visual, Editor and DM agents report one by one, then a Reel Pack is ready"></p>
 
 Free pack from **@editz.by.kapil** (Instagram) · by AI Wala Kapil. Hindi, Hinglish and English.
 
-⭐ Free hai. Kaam aaye toh repo ko star kar do.
+## Kahan se shuru karun? 👇
+| Tumhare paas | Ye karo | Time |
+|---|---|---|
+| 📱 Sirf phone, ya free Claude plan | **[Tareeka 1: Claude app](#1-phone--browser-pe-sabse-aasaan-claude-code-nahi-chahiye)**: ek text copy-paste karo, bas | 2 min |
+| 💻 Laptop + Claude Pro/Max | **[Tareeka 2: Claude Code](#2-laptop-pe-claude-code-bilkul-shuru-se-5-steps)**: 2 command, poori team + `/meeting` | 10 min |
+| 🧑‍💻 Git aata hai | **[Tareeka 3: ZIP / Git](#3-zip--git-manual)** | 2 min |
+
+> GitHub pe kuch upload ya "Pull request" karne ki zarurat **nahi** hai. Upar wala ek tareeka chuno aur steps follow karo.
+
+⭐ Free hai. Kaam aaye toh repo ko **star** kar do (upar right mein ⭐ button), isse aur creators tak pahunchega.
+
+[Team](#team) · [Install](#start-karo-3-tareeke) · [Reel Pack](#reel-pack-mein-kya-milta-hai) · [Voice add-on](#️-voice-add-on-team-ki-awaaz-optional-free-elevenlabs-bhi-chalega) · [Update](#update-karo) · [Help](#kuch-kaam-nahi-kar-raha)
+
+<details>
+<summary>Meeting kaisi dikhti hai (terminal mein)</summary>
 
 ```
 > /meeting client ke changes pe reel
@@ -15,6 +31,8 @@ Free pack from **@editz.by.kapil** (Instagram) · by AI Wala Kapil. Hindi, Hingl
 📢 💬 DM Agent: Boss, CLIENT keyword ka flow ready, follow gate laga diya...
 ✅ Meeting khatam · Reel Pack: reels/2026-12-04-client/
 ```
+</details>
+
 Full demo: [`examples/meeting-demo.md`](examples/meeting-demo.md) · Example Reel Pack: [`examples/reel-pack-client/`](examples/reel-pack-client/)
 
 ## Team
@@ -32,7 +50,11 @@ Commands: **`/meeting`** (poori team ek saath) · **`/editz-setup`** (1 minute k
 ## Start karo: 3 tareeke
 
 ### 1. Phone / browser pe (sabse aasaan, Claude Code nahi chahiye)
-Claude app mein ek Project banao aur [`claude-app/PROJECT_INSTRUCTIONS.md`](claude-app/PROJECT_INSTRUCTIONS.md) ka box paste karo. Phir chat mein likho: **meeting**.
+1. [`claude-app/PROJECT_INSTRUCTIONS.md`](claude-app/PROJECT_INSTRUCTIONS.md) kholo. Neeche wale bade box ke upar right corner mein **copy** button (📋) dabao.
+2. Claude app → **Projects** → **New project** → instructions mein paste karo.
+3. Project mein naya chat → likho: **meeting**.
+
+Projects nahi dikh raha? Wahi text naye chat ke pehle message mein paste kar do.
 
 ### 2. Laptop pe Claude Code (bilkul shuru se, 5 steps)
 📄 Photo wali step-by-step guide: [`guide/Editz_Agents_Setup_Guide.pdf`](guide/Editz_Agents_Setup_Guide.pdf)
@@ -129,10 +151,18 @@ Aur:
 - Windows pe script block ho gayi → PowerShell mein: `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`, phir dobara.
 - Agent baar-baar wahi sawaal puchh raha hai → `/editz-setup` chalao, `editz-profile.md` ban jaayega.
 
+## Update karo
+Naye agents aur fixes aate rehte hain. Update ke liye **Step 3 wali install command dobara chalao** (wahi ek line), phir Claude band karke dobara kholo. Tumhari `editz-profile.md` aur reels safe rehti hain.
+
+- **6 Dec 2026:** `visual-agent` kuch installs pe load nahi ho raha tha (`/agents` mein 5 hi dikhte the). Fix ho gaya: ek baar update kar lo. Thanks to the community member who sent the fix 🙏
+
+## Bug mila ya idea hai?
+[Issue kholo](https://github.com/aiwalakapil/editz-agents/issues/new) aur likho: kya kiya, screen pe kya aaya (screenshot), Windows ya Mac. Fix bhejna ho toh pull request welcome hai.
+
 ## Sach bhi jaan lo
 - **Post khud karo.** Agents post nahi karte, DM nahi bhejte, credits kharch nahi karte. Final check tumhara.
 - **Har output check karo.** AI galti kar sakta hai.
-- **Paid parts:** Claude Code ke liye paid Claude plan. ElevenLabs aur Google Flow ke free tiers limited hain. AWK Studio ki editing skills abhi macOS pe chalti hain.
+- **Paid parts:** Claude Code ke liye paid Claude plan. ElevenLabs aur Google Flow ke free tiers limited hain. AWK Studio ki editing skills Mac aur Windows dono pe chalti hain.
 - Sirf apni ya licensed photos, footage aur music. AI voice/visual ho toh Instagram ka **AI info** label lagao. Skit ho toh caption mein bata do.
 
 ## Related
