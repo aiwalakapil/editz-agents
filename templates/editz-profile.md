@@ -13,4 +13,6 @@
 - DM tool: GrowDM
 - Skit cast (agar series hai): Boss = ..., Research = ..., ...
 - Voice cast (ElevenLabs, /voice-setup se): ...
+- Meeting Screen: on
+- Boss photo (optional, Meeting Screen ke liye):
 - Rules: sirf apne / licensed clips aur music · AI use ho toh bata do
