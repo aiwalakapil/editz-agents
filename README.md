@@ -1,26 +1,10 @@
 # Editz Agents 🤖
 
-**Akele creator ki poori AI team.** Ek line likho: `/meeting`. Team call pe aati hai, har agent apna kaam report karta hai, aur tumhe ek ready **Reel Pack** milta hai: idea, script, voice text, visuals, DM automation, edit plan.
-
-<p align="center"><img src="docs/meeting.png" width="760" alt="Editz AI team meeting: Research, Script, Voice, Visual, Editor and DM agents report one by one, then a Reel Pack is ready"></p>
+**Akele creator ki poori AI team.** Ek line likho: `/meeting`. Team call pe aati hai, har agent apna kaam report karta hai, aur tumhe ek ready **Reel Pack** milta hai: idea, script, voice text, DM automation, edit plan.
 
 Free pack from **@editz.by.kapil** (Instagram) · by AI Wala Kapil. Hindi, Hinglish and English.
 
-## Kahan se shuru karun? 👇
-| Tumhare paas | Ye karo | Time |
-|---|---|---|
-| 📱 Sirf phone, ya free Claude plan | **[Tareeka 1: Claude app](#1-phone--browser-pe-sabse-aasaan-claude-code-nahi-chahiye)**: ek text copy-paste karo, bas | 2 min |
-| 💻 Laptop + Claude Pro/Max | **[Tareeka 2: Claude Code](#2-laptop-pe-claude-code-bilkul-shuru-se-5-steps)**: 2 command, poori team + `/meeting` | 10 min |
-| 🧑‍💻 Git aata hai | **[Tareeka 3: ZIP / Git](#3-zip--git-manual)** | 2 min |
-
-> GitHub pe kuch upload ya "Pull request" karne ki zarurat **nahi** hai. Upar wala ek tareeka chuno aur steps follow karo.
-
-⭐ Free hai. Kaam aaye toh repo ko **star** kar do (upar right mein ⭐ button), isse aur creators tak pahunchega.
-
-[Team](#team) · [Install](#start-karo-3-tareeke) · [Reel Pack](#reel-pack-mein-kya-milta-hai) · [Voice add-on](#️-voice-add-on-team-ki-awaaz-optional-free-elevenlabs-bhi-chalega) · [Update](#update-karo) · [Help](#kuch-kaam-nahi-kar-raha)
-
-<details>
-<summary>Meeting kaisi dikhti hai (terminal mein)</summary>
+⭐ Free hai. Kaam aaye toh repo ko star kar do.
 
 ```
 > /meeting client ke changes pe reel
@@ -31,8 +15,6 @@ Free pack from **@editz.by.kapil** (Instagram) · by AI Wala Kapil. Hindi, Hingl
 📢 💬 DM Agent: Boss, CLIENT keyword ka flow ready, follow gate laga diya...
 ✅ Meeting khatam · Reel Pack: reels/2026-12-04-client/
 ```
-</details>
-
 Full demo: [`examples/meeting-demo.md`](examples/meeting-demo.md) · Example Reel Pack: [`examples/reel-pack-client/`](examples/reel-pack-client/)
 
 ## Team
@@ -47,14 +29,12 @@ Full demo: [`examples/meeting-demo.md`](examples/meeting-demo.md) · Example Ree
 
 Commands: **`/meeting`** (poori team ek saath) · **`/editz-setup`** (1 minute ka profile, taaki agents tumhe yaad rakhein) · **`/voice-setup`** + **`/voice`** (optional: ElevenLabs se seedha audio files, free account bhi chalega).
 
+Naya 🖥️ **Meeting Screen**: `/meeting` chalte hi browser mein team ki video-call jaisi screen khulti hai. Jo agent kaam kar raha hai uska tile chamakta hai, aur har report bol ke sunayi jaati hai. Aur 🎤 **Editz Live**: mic mein bolo, team kaam karti hai (neeche dekho).
+
 ## Start karo: 3 tareeke
 
 ### 1. Phone / browser pe (sabse aasaan, Claude Code nahi chahiye)
-1. [`claude-app/PROJECT_INSTRUCTIONS.md`](claude-app/PROJECT_INSTRUCTIONS.md) kholo. Neeche wale bade box ke upar right corner mein **copy** button (📋) dabao.
-2. Claude app → **Projects** → **New project** → instructions mein paste karo.
-3. Project mein naya chat → likho: **meeting**.
-
-Projects nahi dikh raha? Wahi text naye chat ke pehle message mein paste kar do.
+Claude app mein ek Project banao aur [`claude-app/PROJECT_INSTRUCTIONS.md`](claude-app/PROJECT_INSTRUCTIONS.md) ka box paste karo. Phir chat mein likho: **meeting**.
 
 ### 2. Laptop pe Claude Code (bilkul shuru se, 5 steps)
 📄 Photo wali step-by-step guide: [`guide/Editz_Agents_Setup_Guide.pdf`](guide/Editz_Agents_Setup_Guide.pdf)
@@ -133,6 +113,51 @@ Mac: `printf "ElevenLabs key paste karo: "; read -s k; echo; echo "export ELEVEN
 
 **Free plan (hamara test, 5 Dec 2026):** 10,000 credits/mahina · `eleven_v4_turbo` = 0.5 credit/character (test), `eleven_v4` = 1 (final) · sirf default voices (Liam, Jessica, Charlie…): Hinglish saaf boli, accent thoda videshi. Indian voices (Voice Library) API se sirf paid plan pe. Commercial license paid plan (Starter) mein hai: brand/client kaam ke liye paid lo.
 
+## 🖥️ Meeting Screen: team ki call, browser mein
+Kuch install nahi karna. Step 3 wala installer ise `~/.claude/editz/meeting.html` mein rakh deta hai.
+1. `/meeting <idea>` chalao. Reel folder mein `meeting.html` khulega (na khule toh wahi file double-click karo).
+2. **▶ Meeting shuru** dabao. Browsers bina click ke awaaz nahi chalne dete, isliye ye ek click zaroori hai.
+3. Har agent ka tile chamakta hai jab wo kaam kar raha ho. Report aate hi caption mein dikhti hai aur bol ke sunayi deti hai.
+   - Free browser voice: Mac pe Hindi voice (Lekha). Windows pe jo voice installed ho.
+   - Team ki asli ElevenLabs awaaz chahiye? Meeting ke baad `/voice meeting` likho. Pehle bill dikhayega, "haan" ke baad hi credit lagega.
+4. Meeting khatam → result card (Hook, Keyword, Ab karo). **🔁 Dobara suno** se poori meeting phir chalti hai.
+
+Tips:
+- Reel record karni hai? Browser window ko patla (9:16) karo. Tiles 2 column mein aa jaate hain aur caption neeche dikhta rehta hai. Mac: Cmd + Shift + 5. Windows: Win + Alt + R.
+- Class demo: `meeting.html` seedha kholo → ▶ → **🎬 Demo dekho** (sample meeting, kisi file ki zarurat nahi).
+- Type karne ke bajaye bolna: Claude ke andar Mac pe Fn (🌐) do baar dabao (Dictation). Windows pe Win + H.
+- Screen nahi chahiye? `editz-profile.md` mein likho `Meeting Screen: off`.
+
+## 🎤 Editz Live: bolke kaam karwao (beta)
+Mic mein bolo "client ke changes pe skit banao". Team Claude Code mein kaam karti hai aur Meeting Screen pe live dikhti hai. Har report bol ke sunayi deti hai. Phir bolo "Script Agent, hook aur chhota karo", wahi team aage kaam karegi.
+
+**Chahiye:** Claude Code (login wala) · [Node.js](https://nodejs.org) 18+ (sirf Live ke liye) · Chrome ya Edge (mic ke liye).
+
+**Chalao** (apne reels folder mein, jaise `editz-demo`):
+
+Mac:
+```bash
+cd ~/editz-demo && node ~/.claude/editz/live/server.js
+```
+Windows (PowerShell):
+```powershell
+node "$env:USERPROFILE\.claude\editz\live\server.js"
+```
+Browser apne aap khulega: `http://127.0.0.1:4747`. Band karna ho toh terminal mein **Ctrl + C**.
+
+**Use kaise karein:**
+- 🎬 **Nayi meeting**: idea bolo ya likho (🎤 dabao, bolo, apne aap bhej dega).
+- 💬 **Team se baat**: usi meeting pe aage kaam ("DM Agent, keyword badlo").
+- ⏹ **Stop**: kaam beech mein rokna.
+- ⚙️ **Setup** (page ke neeche): **🔗 Claude kholo** button se claude.ai pe login / plan dekho. Claude Code nahi mila toh install guide ka button bhi dikhega. **ElevenLabs key box** mein key paste karo → **Save + test**. Ye test free hai (0 credit), plan aur bache credits dikhata hai. "Is computer pe yaad rakho" tick karo toh key `~/.claude/editz/elevenlabs.key` mein save hoti hai, sirf tumhare user ke liye. **🗑️ Key hatao** se wo file delete ho jaati hai. Terminal mein key set karne ki zaroorat nahi.
+- 🔈/🎙️ **Awaaz**: free browser voice default hai. ElevenLabs on karne se pehle credits ka hisaab poochta hai. Har session ki limit 1000 credits hai (badalni ho toh `EDITZ_TTS_BUDGET=500` set karo).
+
+**Sach bhi jaan lo:**
+- **Instant nahi hai.** Poori meeting 3–7 minute leti hai (hamare test mein ~7 minute). Agents asli kaam karte hain, files banti hain.
+- **Permission:** Live mein Claude sirf is folder mein files likh sakta hai, aur kuch safe commands chala sakta hai (mkdir, cp, ls). Koi command "allowed nahi" ho toh app batayega. Wo kaam terminal wale Claude mein karo.
+- **Key safe hai:** ElevenLabs key sirf tumhare computer ke server pe rehti hai, browser tak nahi jaati. Server sirf `127.0.0.1` pe chalta hai, ek secret token ke saath.
+- **Awaaz:** free voices ka accent thoda videshi hai. Mic ki Hinglish samajh browser (Google/Apple) karta hai, galat suna ho toh bhejne se pehle text theek kar lo (auto-send band karke).
+
 ## Kuch kaam nahi kar raha?
 | Screen pe dikha | Matlab | Kya karo |
 |---|---|---|
@@ -143,6 +168,11 @@ Mac: `printf "ElevenLabs key paste karo: "; read -s k; echo; echo "export ELEVEN
 | `/voice`: "Pehle /voice-setup chalao" | Key set nahi, ya terminal purana | Voice add-on step 2 → sab terminal band → naya → `claude` |
 | `/voice`: `missing_permissions` | Key mein permission nahi | elevenlabs.io → API Keys → key edit → permission tick karo |
 | Login ke baad bhi kaam nahi | Free plan pe Claude Code nahi chalta | Pro/Max plan chahiye. Bina plan: upar wala **Phone** tareeka use karo |
+| Meeting Screen pe awaaz nahi | ▶ dabaya nahi, ya laptop mute hai | ▶ Meeting shuru dabao · volume check karo · ya 🔇 Bina awaaz se sirf padho |
+| Meeting Screen: "meeting.js abhi likha ja raha hai" | Team Lead file likh raha tha | Kuch second ruko, apne aap theek ho jaata hai |
+| `node` not recognized (Live) | Node.js install nahi | nodejs.org se LTS install karo → terminal band → naya |
+| Live: "Claude login nahi hai" | Claude Code logged out | Terminal mein `claude` → `/login` → Live dobara chalao |
+| Live: 🎤 kaam nahi karta | Mic permission nahi / Safari | Address bar mein 🎤 → Allow. Chrome/Edge use karo. Ya Mac Dictation (Fn Fn) se text box mein bolo |
 
 Aur:
 - `/meeting` nahi dikh raha → Claude band karke dobara kholo. Check: `~/.claude/commands/meeting.md` hai?
@@ -151,19 +181,21 @@ Aur:
 - Windows pe script block ho gayi → PowerShell mein: `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`, phir dobara.
 - Agent baar-baar wahi sawaal puchh raha hai → `/editz-setup` chalao, `editz-profile.md` ban jaayega.
 
-## Update karo
-Naye agents aur fixes aate rehte hain. Update ke liye **Step 3 wali install command dobara chalao** (wahi ek line), phir Claude band karke dobara kholo. Tumhari `editz-profile.md` aur reels safe rehti hain.
-
-- **6 Dec 2026:** `visual-agent` kuch installs pe load nahi ho raha tha (`/agents` mein 5 hi dikhte the). Fix ho gaya: ek baar update kar lo. Thanks to the community member who sent the fix 🙏
-
-## Bug mila ya idea hai?
-[Issue kholo](https://github.com/aiwalakapil/editz-agents/issues/new) aur likho: kya kiya, screen pe kya aaya (screenshot), Windows ya Mac. Fix bhejna ho toh pull request welcome hai.
-
 ## Sach bhi jaan lo
 - **Post khud karo.** Agents post nahi karte, DM nahi bhejte, credits kharch nahi karte. Final check tumhara.
 - **Har output check karo.** AI galti kar sakta hai.
-- **Paid parts:** Claude Code ke liye paid Claude plan. ElevenLabs aur Google Flow ke free tiers limited hain. AWK Studio ki editing skills Mac aur Windows dono pe chalti hain.
+- **Paid parts:** Claude Code ke liye paid Claude plan. ElevenLabs aur Google Flow ke free tiers limited hain. AWK Studio ki editing skills abhi macOS pe chalti hain.
 - Sirf apni ya licensed photos, footage aur music. AI voice/visual ho toh Instagram ka **AI info** label lagao. Skit ho toh caption mein bata do.
+
+## Developers: tests
+Meeting Screen aur Editz Live TDD se bane hain (unit + browser integration + real Claude E2E):
+```bash
+npm install            # sirf dev ke liye (puppeteer-core); users ko npm nahi chahiye
+npm test               # build + unit + integration (Chrome chahiye; CHROME_PATH set kar sakte ho)
+npm run test:e2e       # browser E2E (fake Claude)
+EDITZ_E2E=1 npm run test:e2e   # + asli Claude Code wale tests (usage lagta hai, ElevenLabs credits nahi)
+```
+Source: `meeting-screen/src/` (screen) · `live/` (server + `lib/`). `npm run build` se `meeting.html` aur `live/live.html` bante hain.
 
 ## Related
 - **AWK Studio** (free Claude Code editing skills): https://github.com/aiwalakapil/awk-studio

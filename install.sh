@@ -6,8 +6,8 @@ set -euo pipefail
 REPO_RAW="https://raw.githubusercontent.com/aiwalakapil/editz-agents/main"
 AGENTS="research-agent script-agent voice-agent visual-agent editor-agent dm-agent"
 COMMANDS="meeting editz-setup voice-setup voice"
-A_DEST="$HOME/.claude/agents"; C_DEST="$HOME/.claude/commands"
-mkdir -p "$A_DEST" "$C_DEST"
+A_DEST="$HOME/.claude/agents"; C_DEST="$HOME/.claude/commands"; E_DEST="$HOME/.claude/editz"
+mkdir -p "$A_DEST" "$C_DEST" "$E_DEST/live/lib" "$E_DEST/meeting-screen/src"
 SRC="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" 2>/dev/null && pwd || echo "")"
 get() { # $1 = repo path, $2 = destination
   if [ -n "$SRC" ] && [ -f "$SRC/$1" ]; then cp "$SRC/$1" "$2"
@@ -15,6 +15,10 @@ get() { # $1 = repo path, $2 = destination
 }
 for a in $AGENTS; do get "agents/$a.md" "$A_DEST/$a.md"; echo "  ✅ $a"; done
 for c in $COMMANDS; do get "commands/$c.md" "$C_DEST/$c.md"; echo "  ✅ /$c"; done
+get "meeting-screen/meeting.html" "$E_DEST/meeting.html"; echo "  ✅ Meeting Screen (browser mein team ki call)"
+LIVE_FILES="live/server.js live/live.html live/lib/args.js live/lib/budget.js live/lib/cast.js live/lib/claude-bin.js live/lib/key-store.js live/lib/lines.js live/lib/meeting-state.js live/lib/security.js live/lib/stream.js meeting-screen/src/core.js"
+for f in $LIVE_FILES; do get "$f" "$E_DEST/$f"; done
+echo "  ✅ Editz Live (bolke kaam, Node chahiye): node ~/.claude/editz/live/server.js"
 echo ""
 echo "🎉 Editz AI team install ho gayi! (6 agents + /meeting + /editz-setup + /voice-setup + /voice)"
 echo "Ab: kisi bhi folder mein 'claude' chalao aur type karo:  /meeting"
