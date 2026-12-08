@@ -1,0 +1,762 @@
+<!-- Built by meeting-screen/build.js. Edit src/ files, then: npm run build -->
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Editz AI Team · Meeting</title>
+<style>
+:root {
+  --bg: #0d1117;
+  --panel: #161b22;
+  --tile: #1c222b;
+  --line: #2a313c;
+  --text: #e9edf2;
+  --muted: #8b95a3;
+  --green: #2ecc71;
+  --red: #ff4d5e;
+  --accent: #4f8cff;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font: 16px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji", sans-serif;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+}
+[hidden] { display: none !important; }
+
+.bar { display: flex; align-items: center; gap: 12px; padding: 12px 18px; background: var(--panel); border-bottom: 1px solid var(--line); }
+.bar h1 { flex: 1; margin: 0; font-size: 18px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.live { background: var(--red); color: #fff; font-weight: 800; font-size: 12px; letter-spacing: .08em; padding: 3px 8px; border-radius: 6px; animation: blink 1.6s infinite; }
+.clock { font-variant-numeric: tabular-nums; color: var(--muted); }
+.icon { background: none; border: 1px solid var(--line); color: var(--text); border-radius: 8px; padding: 4px 9px; cursor: pointer; font-size: 16px; }
+
+.status { margin: 10px 18px 0; color: var(--muted); font-weight: 600; }
+.warn { margin: 8px 18px 0; padding: 8px 12px; border-radius: 8px; background: #3a2a08; color: #ffd27a; font-size: 14px; }
+
+.stage { flex: 1; display: grid; grid-template-columns: 1fr 320px; grid-template-rows: minmax(0, 1fr); gap: 16px; padding: 14px 18px; min-height: 0; }
+.grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 12px; min-height: 0; }
+.tile {
+  --c: var(--accent);
+  position: relative; background: var(--tile); border: 2px solid var(--line); border-radius: 16px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 12px;
+  transition: border-color .25s, box-shadow .25s, transform .25s;
+  overflow: hidden;
+}
+.tile[data-agent="boss"] { grid-row: span 2; }
+.avatar { width: 72px; height: 72px; border-radius: 50%; display: grid; place-items: center; font-size: 36px; background: color-mix(in srgb, var(--c) 22%, #0000); border: 2px solid color-mix(in srgb, var(--c) 60%, #0000); overflow: hidden; }
+.tile[data-agent="boss"] .avatar { width: 128px; height: 128px; font-size: 56px; font-weight: 800; }
+.avatar img { width: 100%; height: 100%; object-fit: cover; }
+.name { font-weight: 700; text-align: center; }
+.state { font-size: 13px; color: var(--muted); text-align: center; min-height: 1.4em; }
+.wave { display: none; gap: 3px; height: 18px; align-items: end; }
+.wave i { width: 4px; background: var(--c); border-radius: 2px; animation: wave .9s infinite ease-in-out; }
+.wave i:nth-child(2) { animation-delay: .15s; } .wave i:nth-child(3) { animation-delay: .3s; } .wave i:nth-child(4) { animation-delay: .45s; }
+
+.tile.reported .state { color: var(--green); }
+.tile.working { border-style: dashed; border-color: var(--c); }
+.tile.working .state::after { content: ""; animation: dots 1.2s infinite steps(4); }
+.tile.speaking { border-color: var(--c); box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 45%, #0000), 0 0 32px color-mix(in srgb, var(--c) 55%, #0000); transform: scale(1.02); }
+.tile.speaking .wave { display: flex; }
+.tile.speaking .avatar { animation: pulse 1.2s infinite; }
+
+.side { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; overflow: auto; min-height: 0; }
+.side h2 { font-size: 15px; margin: 4px 0 10px; color: var(--muted); }
+.transcript { margin: 0; padding-left: 0; list-style: none; display: grid; gap: 8px; }
+.transcript li { font-size: 14px; padding: 8px 10px; border-radius: 10px; background: var(--tile); border-left: 3px solid var(--c, var(--accent)); }
+.transcript li.now { outline: 1px solid var(--c, var(--accent)); }
+.transcript .who { font-weight: 700; margin-right: 4px; }
+.result { margin-top: 14px; padding: 12px; border-radius: 12px; background: #0f2a1b; border: 1px solid #1f6b40; }
+.result h2 { color: var(--green); margin-top: 0; }
+.result p { margin: 6px 0; font-size: 14px; }
+
+.caption { min-height: 64px; padding: 14px 22px; background: #000c; border-top: 1px solid var(--line); font-size: 20px; display: flex; gap: 10px; align-items: baseline; }
+.caption .who { font-weight: 800; white-space: nowrap; }
+
+.overlay { position: fixed; inset: 0; background: #000b; display: grid; place-items: center; z-index: 10; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 28px; max-width: 440px; text-align: center; }
+.card .big { font-size: 48px; }
+.card h2 { margin: 6px 0; }
+.card p { color: var(--muted); }
+.btn { display: block; width: 100%; margin-top: 10px; padding: 14px; border: 0; border-radius: 12px; background: var(--green); color: #04140a; font-weight: 800; font-size: 17px; cursor: pointer; }
+.btn.ghost { background: transparent; color: var(--text); border: 1px solid var(--line); }
+.btn.small { padding: 8px; font-size: 14px; }
+.hint { font-size: 12px; }
+.chip { border: 1px solid var(--line); background: var(--tile); color: var(--text); border-radius: 999px; padding: 5px 12px; cursor: pointer; font-size: 13px; }
+
+@keyframes blink { 50% { opacity: .55; } }
+@keyframes wave { 0%, 100% { height: 4px; } 50% { height: 18px; } }
+@keyframes pulse { 50% { transform: scale(1.06); } }
+@keyframes dots { 0% { content: ""; } 25% { content: "."; } 50% { content: ".."; } 75% { content: "..."; } }
+
+/* Phone / vertical screen recording (9:16): boss on top, agents 2 x 3, notes below */
+@media (max-aspect-ratio: 1/1) {
+  body { height: auto; min-height: 100vh; overflow: auto; }
+  .stage { grid-template-columns: 1fr; }
+  .grid { grid-template-columns: 1fr 1fr; grid-template-rows: auto; }
+  .tile[data-agent="boss"] { grid-column: span 2; grid-row: auto; }
+  .side { max-height: 30vh; }
+  .caption { position: sticky; bottom: 0; z-index: 5; }
+}
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+</style>
+</head>
+<body>
+<header class="bar">
+  <span id="live" class="live" hidden>● LIVE</span>
+  <h1 id="title">Editz AI Team · Meeting</h1>
+  <span id="clock" class="clock">00:00</span>
+  <button id="fullscreen" class="icon" title="Full screen (F)" aria-label="Full screen">⛶</button>
+</header>
+
+<p id="status" class="status" role="status">Meeting ka intezaar…</p>
+<p class="status"><button id="demo-btn" class="chip" hidden>🎬 Demo dekho (sample meeting)</button></p>
+<p id="warn" class="warn" hidden></p>
+
+<main class="stage">
+  <section id="grid" class="grid" aria-label="Meeting tiles"></section>
+  <aside class="side">
+    <h2>Meeting notes</h2>
+    <ol id="transcript" class="transcript"></ol>
+    <section id="result" class="result" hidden>
+      <h2>✅ Reel Pack ready</h2>
+      <p><b>Hook:</b> <span id="r-hook"></span></p>
+      <p><b>Keyword:</b> <span id="r-keyword"></span></p>
+      <p><b>Ab karo:</b> <span id="r-next"></span></p>
+      <button id="replay" class="btn small">🔁 Dobara suno</button>
+    </section>
+  </aside>
+</main>
+
+<footer id="caption" class="caption" aria-live="polite">
+  <span id="caption-who" class="who"></span>
+  <span id="caption-text"></span>
+</footer>
+
+
+<div id="overlay" class="overlay">
+  <div class="card">
+    <div class="big">🟢</div>
+    <h2>Editz AI Team ki meeting</h2>
+    <p>Har agent apni report bolega. Awaaz ke liye neeche dabao.</p>
+    <button id="start" class="btn">▶ Meeting shuru (awaaz ke saath)</button>
+    <button id="start-mute" class="btn ghost">🔇 Bina awaaz</button>
+    <p class="hint">Shortcut: Space = shuru · M = mute · F = full screen</p>
+  </div>
+</div>
+
+
+<script>
+/* Editz Meeting Screen: pure logic (no DOM). Works in the browser (window.EditzCore) and in Node (require). */
+(function (root, factory) {
+  if (typeof module === "object" && module.exports) module.exports = factory();
+  else root.EditzCore = factory();
+})(typeof self !== "undefined" ? self : this, function () {
+  "use strict";
+
+  var AGENTS = {
+    lead: { name: "Team Lead", emoji: "🧑‍💼", color: "#9aa4b2" },
+    research: { name: "Research Agent", emoji: "🔍", color: "#4f8cff" },
+    script: { name: "Script Agent", emoji: "✍️", color: "#a46bff" },
+    voice: { name: "Voice Agent", emoji: "🎙️", color: "#ff6b9a" },
+    visual: { name: "Visual Agent", emoji: "🎨", color: "#ffb020" },
+    editor: { name: "Editor Agent", emoji: "✂️", color: "#2ecc8f" },
+    dm: { name: "DM Agent", emoji: "💬", color: "#22c3e6" },
+  };
+  var IDS = Object.keys(AGENTS);
+  var DEFAULT_TITLE = "Editz AI Team · Meeting";
+
+  function isObj(x) {
+    return x !== null && typeof x === "object" && !Array.isArray(x);
+  }
+  function str(x) {
+    return typeof x === "string" ? x.trim() : "";
+  }
+
+  // "research-agent", "Research Agent", "**DM Agent**", "🎙️ Voice Agent", "editor", "Team Lead" -> id
+  function agentIdFrom(x) {
+    var s = String(x == null ? "" : x).toLowerCase().replace(/[^a-z]+/g, " ").trim();
+    s = s.replace(/\s*agent$/, "").trim();
+    if (!s) return null;
+    if (s === "team lead" || s === "lead" || s === "teamlead") return "lead";
+    return IDS.indexOf(s) >= 0 && s !== "lead" ? s : null;
+  }
+
+  function emptyMeeting() {
+    return {
+      version: 1,
+      title: DEFAULT_TITLE,
+      boss: { name: "Boss", photo: null },
+      status: "running",
+      working: null,
+      lines: [],
+      result: { hook: null, keyword: null, next: null },
+    };
+  }
+
+  function normalizeMeeting(input) {
+    var m = emptyMeeting();
+    var errors = [];
+    if (!isObj(input)) {
+      errors.push("meeting.js khali hai ya galat format mein hai");
+      return { meeting: m, errors: errors };
+    }
+    if (str(input.title)) m.title = str(input.title);
+    if (isObj(input.boss)) {
+      if (str(input.boss.name)) m.boss.name = str(input.boss.name);
+      if (str(input.boss.photo)) m.boss.photo = str(input.boss.photo);
+    }
+    if (input.status !== undefined) {
+      if (input.status === "done" || input.status === "running") m.status = input.status;
+      else errors.push('status sirf "running" ya "done" ho sakta hai');
+    }
+    if (input.working != null && input.working !== "") {
+      var w = agentIdFrom(input.working);
+      if (w) m.working = w;
+      else errors.push("working agent samajh nahi aaya: " + String(input.working));
+    }
+    if (m.status === "done") m.working = null;
+
+    if (input.lines !== undefined && !Array.isArray(input.lines)) errors.push("lines ek list honi chahiye");
+    var raw = Array.isArray(input.lines) ? input.lines : [];
+    var byN = {};
+    var pending = [];
+    var maxN = 0;
+    raw.forEach(function (l, i) {
+      if (!isObj(l)) {
+        errors.push("line " + (i + 1) + " object nahi hai");
+        return;
+      }
+      var text = str(l.text);
+      if (!text) {
+        errors.push("line " + (i + 1) + " ka text khali hai");
+        return;
+      }
+      var agent = agentIdFrom(l.agent);
+      if (!agent) {
+        errors.push("line " + (i + 1) + ": agent '" + String(l.agent) + "' nahi pehchana, Team Lead dikhaya");
+        agent = "lead";
+      }
+      var line = { n: null, agent: agent, text: text, audio: str(l.audio) || null };
+      if (typeof l.n === "number" && Number.isInteger(l.n) && l.n > 0) {
+        line.n = l.n;
+        if (byN[l.n]) errors.push("line number " + l.n + " do baar hai, aakhri wali rakhi");
+        byN[l.n] = line;
+        if (l.n > maxN) maxN = l.n;
+      } else {
+        pending.push(line);
+      }
+    });
+    pending.forEach(function (line) {
+      maxN += 1;
+      line.n = maxN;
+      byN[maxN] = line;
+    });
+    m.lines = Object.keys(byN)
+      .map(function (k) {
+        return byN[k];
+      })
+      .sort(function (a, b) {
+        return a.n - b.n;
+      });
+
+    if (isObj(input.result)) {
+      ["hook", "keyword", "next"].forEach(function (k) {
+        m.result[k] = str(input.result[k]) || null;
+      });
+    }
+    return { meeting: m, errors: errors };
+  }
+
+  function newLines(prev, next) {
+    var seen = {};
+    if (prev && Array.isArray(prev.lines)) prev.lines.forEach(function (l) { seen[l.n] = true; });
+    return (next && next.lines ? next.lines : []).filter(function (l) {
+      return !seen[l.n];
+    });
+  }
+
+  // ---- player: which line is speaking now (pure reducer) ----
+  function playerInit() {
+    return { started: false, queue: [], playing: null, played: new Set() };
+  }
+  function advance(s) {
+    if (s.started && !s.playing && s.queue.length) {
+      s.playing = s.queue[0];
+      s.queue = s.queue.slice(1);
+    }
+    return s;
+  }
+  function playerReduce(state, action) {
+    var s = { started: state.started, queue: state.queue.slice(), playing: state.playing, played: new Set(state.played) };
+    switch (action && action.type) {
+      case "enqueue":
+        (action.lines || []).forEach(function (l) {
+          var taken =
+            s.played.has(l.n) ||
+            (s.playing && s.playing.n === l.n) ||
+            s.queue.some(function (q) { return q.n === l.n; });
+          if (!taken) s.queue.push(l);
+        });
+        s.queue.sort(function (a, b) { return a.n - b.n; });
+        return advance(s);
+      case "start":
+        s.started = true;
+        return advance(s);
+      case "ended":
+      case "error":
+        if (s.playing) s.played.add(s.playing.n);
+        s.playing = null;
+        return advance(s);
+      default:
+        return s;
+    }
+  }
+
+  // Text for the free browser voice: no markdown, emoji or links.
+  function speakable(text) {
+    if (text == null) return "";
+    return String(text)
+      .replace(/https?:\/\/\S+/g, " ")
+      .replace(/\p{Extended_Pictographic}|️|‍|⃣/gu, " ")
+      .replace(/[*`_#>~|]/g, "")
+      .replace(/\s+/g, " ")
+      .replace(/\s+([,.!?])/g, "$1")
+      .trim();
+  }
+
+  // Text for the screen: emoji stay, markdown marks go.
+  function displayText(text) {
+    if (text == null) return "";
+    return String(text).replace(/^\s*📢\s*/, "").replace(/\*\*|__|`/g, "").replace(/\s+/g, " ").trim();
+  }
+
+  // How long to show a line with no sound, and when to give up on a voice that never ends.
+  function readMs(text, speed) {
+    var n = String(text || "").length;
+    return Math.round(Math.min(7000, Math.max(1500, n * 60)) / (speed || 1));
+  }
+  function safetyMs(text, speed) {
+    var n = String(text || "").length;
+    return Math.round((2000 + n * 120) / (speed || 1));
+  }
+
+  function pickVoice(voices) {
+    if (!Array.isArray(voices) || !voices.length) return null;
+    var lang = function (v) { return String(v && v.lang ? v.lang : "").toLowerCase().replace("_", "-"); };
+    var find = function (test) {
+      for (var i = 0; i < voices.length; i++) if (test(lang(voices[i]))) return voices[i];
+      return null;
+    };
+    return (
+      find(function (l) { return l.indexOf("hi") === 0; }) ||
+      find(function (l) { return l === "en-in"; }) ||
+      find(function (l) { return l.indexOf("en") === 0; }) ||
+      voices[0]
+    );
+  }
+
+  function clock(sec) {
+    var t = Math.max(0, Math.floor(Number(sec) || 0));
+    var pad = function (n) { return (n < 10 ? "0" : "") + n; };
+    return pad(Math.floor(t / 60)) + ":" + pad(t % 60);
+  }
+
+  var PREFIX = "window.EDITZ_MEETING = ";
+  function parseMeetingScript(text) {
+    var s = String(text == null ? "" : text);
+    var m = /window\.EDITZ_MEETING\s*=\s*/.exec(s);
+    if (!m) return { ok: false, error: "window.EDITZ_MEETING nahi mila" };
+    var body = s.slice(m.index + m[0].length).trim().replace(/;\s*$/, "");
+    try {
+      return { ok: true, data: JSON.parse(body) };
+    } catch (e) {
+      return { ok: false, error: "meeting.js ka JSON galat hai: " + e.message };
+    }
+  }
+  function meetingScript(data) {
+    var BS = String.fromCharCode(92);
+    var json = JSON.stringify(data, null, 2)
+      .replace(/</g, BS + "u003c")
+      .replace(new RegExp(String.fromCharCode(0x2028), "g"), BS + "u2028")
+      .replace(new RegExp(String.fromCharCode(0x2029), "g"), BS + "u2029");
+    return PREFIX + json + ";\n";
+  }
+
+  return {
+    AGENTS: AGENTS,
+    agentIdFrom: agentIdFrom,
+    normalizeMeeting: normalizeMeeting,
+    newLines: newLines,
+    playerInit: playerInit,
+    playerReduce: playerReduce,
+    speakable: speakable,
+    displayText: displayText,
+    readMs: readMs,
+    safetyMs: safetyMs,
+    pickVoice: pickVoice,
+    clock: clock,
+    parseMeetingScript: parseMeetingScript,
+    meetingScript: meetingScript,
+  };
+});
+</script>
+<script>
+/* Editz Meeting Screen: browser side. Reads meeting.js (written by /meeting) again and again, shows tiles, speaks lines. */
+(function () {
+  "use strict";
+  var C = window.EditzCore;
+  var $ = function (id) { return document.getElementById(id); };
+  var params = new URLSearchParams(location.search);
+  var POLL = Math.max(100, Number(params.get("poll")) || 1500);
+  var SPEED = Math.max(1, Number(params.get("speed")) || 1);
+  var DEMO = params.get("demo") === "1";
+  var LIVE = !!window.EDITZ_LIVE; // Editz Live app: live.js pushes the meeting, no meeting.js polling
+
+  var meeting = null; // last good, normalized
+  var player = C.playerInit();
+  var muted = false;
+  var token = 0;
+  var currentAudio = null;
+  var t0 = Date.now();
+  var stopped = false;
+
+  // ---------- tiles ----------
+  var ORDER = ["boss", "research", "script", "voice", "visual", "editor", "dm"];
+  var tiles = {};
+  ORDER.forEach(function (id) {
+    var a = id === "boss" ? { name: "Boss", emoji: "👑", color: "#ffd24a" } : C.AGENTS[id];
+    var t = document.createElement("div");
+    t.className = "tile";
+    t.dataset.agent = id;
+    t.style.setProperty("--c", a.color);
+    var av = document.createElement("div");
+    av.className = "avatar";
+    av.textContent = a.emoji;
+    var nm = document.createElement("div");
+    nm.className = "name";
+    nm.textContent = a.name;
+    var st = document.createElement("div");
+    st.className = "state";
+    st.textContent = id === "boss" ? "👑 Boss" : "intezaar mein";
+    var wv = document.createElement("div");
+    wv.className = "wave";
+    wv.innerHTML = "<i></i><i></i><i></i><i></i>";
+    t.append(av, nm, wv, st);
+    $("grid").appendChild(t);
+    tiles[id] = { el: t, avatar: av, name: nm, state: st };
+  });
+
+  var bossPhoto = null;
+  function renderBoss(boss) {
+    tiles.boss.name.textContent = boss.name;
+    if (boss.photo === bossPhoto) return;
+    bossPhoto = boss.photo;
+    var av = tiles.boss.avatar;
+    av.textContent = (boss.name || "B").trim().charAt(0).toUpperCase();
+    if (boss.photo) {
+      var img = new Image();
+      img.alt = boss.name;
+      img.onload = function () { av.textContent = ""; av.appendChild(img); };
+      img.src = boss.photo;
+    }
+  }
+
+  // ---------- render ----------
+  function render() {
+    var m = meeting;
+    var speakingN = player.playing ? player.playing.n : null;
+    var speakingAgent = player.playing ? player.playing.agent : null;
+    ORDER.forEach(function (id) {
+      if (id === "boss") return;
+      var t = tiles[id];
+      var hasLine = !!(m && m.lines.some(function (l) { return l.agent === id; }));
+      var working = !!(m && m.working === id);
+      t.el.classList.toggle("working", working);
+      t.el.classList.toggle("speaking", speakingAgent === id);
+      t.el.classList.toggle("reported", hasLine && !working);
+      t.state.textContent =
+        speakingAgent === id ? "bol raha hai 🔊" : working ? "kaam kar raha hai" : hasLine ? "✅ report di" : "intezaar mein";
+    });
+    if (speakingAgent === "lead") tiles.boss.el.classList.add("speaking");
+    else tiles.boss.el.classList.remove("speaking");
+
+    if (!m) return;
+    $("title").textContent = m.title;
+    document.title = m.title;
+    renderBoss(m.boss);
+    $("live").hidden = m.status !== "running";
+    if (m.status === "done") {
+      if (LIVE && !m.lines.length) $("status").textContent = "🎤 Bolo ya likho: aaj ki reel ka idea";
+      else if (LIVE && !(m.result.hook || m.result.keyword)) $("status").textContent = "✅ Ho gaya. Aage kya karein? 🎤 bolo ya likho";
+      else $("status").textContent = "✅ Meeting khatam · Reel Pack ready";
+    } else if (m.working) $("status").textContent = C.AGENTS[m.working].emoji + " " + C.AGENTS[m.working].name + " kaam kar raha hai…";
+    else $("status").textContent = LIVE ? "🧑‍💼 Team Lead soch raha hai…" : "🟢 Meeting chal rahi hai";
+
+    var ol = $("transcript");
+    if (ol.children.length !== m.lines.length || ol.dataset.sig !== sig(m)) {
+      ol.textContent = "";
+      m.lines.forEach(function (l) {
+        var a = C.AGENTS[l.agent];
+        var li = document.createElement("li");
+        li.dataset.n = l.n;
+        li.style.setProperty("--c", a.color);
+        var who = document.createElement("span");
+        who.className = "who";
+        who.textContent = a.emoji + " " + a.name + ":";
+        li.append(who, document.createTextNode(C.displayText(l.text)));
+        ol.appendChild(li);
+      });
+      ol.dataset.sig = sig(m);
+    }
+    Array.prototype.forEach.call(ol.children, function (li) {
+      li.classList.toggle("now", Number(li.dataset.n) === speakingN);
+    });
+
+    var r = m.result;
+    var showResult = m.status === "done" && !!(r.hook || r.keyword || r.next);
+    $("result").hidden = !showResult;
+    $("r-hook").textContent = r.hook || "–";
+    $("r-keyword").textContent = r.keyword || "–";
+    $("r-next").textContent = r.next || "–";
+  }
+  function sig(m) {
+    return m.lines.map(function (l) { return l.n + ":" + l.text.length; }).join(",");
+  }
+
+  function setCaption(line) {
+    if (!line) {
+      $("caption-who").textContent = "";
+      $("caption-text").textContent = "";
+      return;
+    }
+    var a = C.AGENTS[line.agent];
+    $("caption-who").textContent = a.emoji + " " + a.name + ":";
+    $("caption-who").style.color = a.color;
+    $("caption-text").textContent = C.displayText(line.text);
+  }
+
+  // ---------- sound ----------
+  var PITCH = { lead: 1, research: 1.05, script: 0.95, voice: 1.15, visual: 1.1, editor: 0.9, dm: 1.2 };
+
+  function dispatch(action) {
+    var before = player.playing;
+    player = C.playerReduce(player, action);
+    if (player.playing && player.playing !== before) play(player.playing);
+    render();
+    if (!player.playing) {
+      setCaption(null);
+      // only after something was actually said (an idle Live screen has no lines yet)
+      if (meeting && meeting.status === "done" && meeting.lines.length && player.started && !player.queue.length) {
+        var packed = meeting.result.hook || meeting.result.keyword;
+        $("caption-who").textContent = "✅";
+        $("caption-text").textContent = LIVE && !packed ? "Ho gaya. Aage kya karein? 🎤 bolo ya likho" : "Meeting khatam. Reel Pack ready, files check karo.";
+        scrollIntoSide($("result"));
+      }
+    }
+  }
+  function scrollIntoSide(el) {
+    if (el && !el.hidden && el.scrollIntoView) el.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }
+
+  function play(line) {
+    var my = ++token;
+    var finished = false;
+    var finish = function () {
+      if (finished || my !== token) return;
+      finished = true;
+      clearTimeout(safety);
+      dispatch({ type: "ended" });
+    };
+    var safety = null;
+    setCaption(line);
+    render(); // tile glows before any sound starts
+    scrollIntoSide(document.querySelector('#transcript li[data-n="' + line.n + '"]'));
+
+    if (muted) {
+      safety = setTimeout(finish, C.readMs(line.text, SPEED));
+      return;
+    }
+    var spoke = false;
+    var speak = function () {
+      if (spoke || finished || my !== token) return;
+      spoke = true;
+      clearTimeout(safety);
+      var text = C.speakable(line.text);
+      var synth = window.speechSynthesis;
+      if (!text || !synth || typeof window.SpeechSynthesisUtterance !== "function") {
+        safety = setTimeout(finish, C.readMs(line.text, SPEED));
+        return;
+      }
+      var u = new SpeechSynthesisUtterance(text);
+      var v = C.pickVoice(synth.getVoices ? synth.getVoices() : []);
+      try { if (v) u.voice = v; } catch (e) { /* not a real voice object */ }
+      u.lang = (v && v.lang) || "hi-IN";
+      u.pitch = PITCH[line.agent] || 1;
+      u.rate = 1;
+      u.onend = finish;
+      u.onerror = finish;
+      safety = setTimeout(finish, C.safetyMs(text, SPEED));
+      synth.speak(u);
+    };
+
+    if (line.audio) {
+      var audio = new Audio();
+      currentAudio = audio;
+      audio.addEventListener("ended", finish);
+      audio.addEventListener("error", speak);
+      audio.src = line.audio;
+      safety = setTimeout(speak, 45000 / SPEED);
+      var p;
+      try { p = audio.play(); } catch (e) { speak(); }
+      if (p && typeof p.catch === "function") p.catch(speak);
+    } else {
+      speak();
+    }
+  }
+
+  function start(withSound) {
+    muted = !withSound;
+    $("overlay").hidden = true;
+    dispatch({ type: "start" });
+  }
+
+  // ---------- data ----------
+  function apply(raw) {
+    var res = C.normalizeMeeting(raw);
+    var fresh = C.newLines(meeting, res.meeting);
+    meeting = res.meeting;
+    showWarn(res.errors.length ? "⚠️ meeting.js mein kuch gadbad: " + res.errors[0] : "");
+    if (fresh.length) dispatch({ type: "enqueue", lines: fresh });
+    else render();
+  }
+  function showWarn(msg) {
+    $("warn").textContent = msg;
+    $("warn").hidden = !msg;
+  }
+
+  function poll() {
+    if (stopped) return;
+    window.EDITZ_MEETING = undefined;
+    var s = document.createElement("script");
+    s.src = "meeting.js?t=" + Date.now();
+    s.onload = function () {
+      s.remove();
+      if (window.EDITZ_MEETING !== undefined) { $("demo-btn").hidden = true; apply(window.EDITZ_MEETING); }
+      else showWarn("⚠️ meeting.js abhi likha ja raha hai ya galat hai. Purani screen dikh rahi hai…");
+      next();
+    };
+    s.onerror = function () {
+      s.remove();
+      if (!meeting) {
+        $("status").textContent = "Meeting ka intezaar… (meeting.js abhi nahi bana)";
+        $("demo-btn").hidden = false;
+      }
+      next();
+    };
+    document.head.appendChild(s);
+  }
+  function next() {
+    if (meeting && meeting.status === "done") return; // meeting over, stop reading the file
+    setTimeout(poll, POLL);
+  }
+
+  // ---------- demo mode (?demo=1): sample meeting, no files ----------
+  var DEMO_LINES = [
+    ["research", "Boss, idea clear hai. 3 hooks diye, meri pick: viewer ka dard + frame 1 pe result."],
+    ["script", "Boss, 45 second ka skit ready. Hook: raat 11 baje client ka message."],
+    ["voice", "Boss, har character ki alag awaaz set. Turbo pe lagbhag 600 credits."],
+    ["visual", "Boss, 3 shots ke prompts ready. Thumbnail mein tumhara face."],
+    ["editor", "Boss, edit plan ready. Captions bade, har 2 second pe cut."],
+    ["dm", "Boss, keyword CLIENT ka flow ready. Follow gate bhi laga diya."],
+  ];
+  function demo() {
+    var steps = [];
+    var lines = [];
+    DEMO_LINES.forEach(function (d, i) {
+      steps.push({ working: d[0], lines: lines.slice() });
+      lines = lines.concat([{ n: i + 1, agent: d[0], text: d[1] }]);
+      steps.push({ working: null, lines: lines.slice() });
+    });
+    var i = 0;
+    var tick = function () {
+      var st = steps[i];
+      var last = i === steps.length - 1;
+      apply({
+        title: "Editz AI Team · Demo meeting",
+        boss: { name: "Boss" },
+        status: last ? "done" : "running",
+        working: st.working,
+        lines: st.lines,
+        result: { hook: "Raat 11 baje client ka message…", keyword: "CLIENT", next: "/voice chalao, phir edit" },
+      });
+      i += 1;
+      if (!last) setTimeout(tick, POLL);
+    };
+    tick();
+  }
+
+  // ---------- controls ----------
+  $("demo-btn").onclick = function () {
+    stopped = true; // stop reading meeting.js
+    $("demo-btn").hidden = true;
+    demo();
+  };
+  $("start").onclick = function () { start(true); };
+  $("start-mute").onclick = function () { start(false); };
+  $("replay").onclick = function () {
+    token++;
+    if (currentAudio) try { currentAudio.pause(); } catch (e) {}
+    if (window.speechSynthesis && window.speechSynthesis.cancel) window.speechSynthesis.cancel();
+    player = C.playerInit();
+    dispatch({ type: "enqueue", lines: meeting ? meeting.lines : [] });
+    dispatch({ type: "start" });
+  };
+  $("fullscreen").onclick = function () {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+  };
+  document.addEventListener("keydown", function (e) {
+    if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return; // typing, not shortcuts
+    if (e.key === " " && !$("overlay").hidden) { e.preventDefault(); start(true); }
+    else if (e.key === "m" || e.key === "M") muted = !muted;
+    else if (e.key === "f" || e.key === "F") $("fullscreen").onclick();
+  });
+  setInterval(function () { $("clock").textContent = C.clock((Date.now() - t0) / 1000); }, 1000);
+
+  window.EditzMeeting = {
+    debug: function () {
+      return {
+        meeting: meeting,
+        muted: muted,
+        player: {
+          started: player.started,
+          playing: player.playing ? player.playing.n : null,
+          queue: player.queue.map(function (l) { return l.n; }),
+          played: Array.from(player.played),
+        },
+      };
+    },
+    stop: function () { stopped = true; },
+    apply: apply,
+    start: start,
+  };
+
+  render();
+  if (DEMO) demo();
+  else if (LIVE) {
+    $("overlay").hidden = true; // live app: the first click/Enter in the talk bar unlocks sound
+    $("status").textContent = "🎤 Bolo ya likho: aaj ki reel ka idea";
+  }
+  else poll();
+})();
+</script>
+
+</body>
+</html>
