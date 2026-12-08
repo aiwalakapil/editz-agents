@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Editz AI Team · Meeting</title>
+<style>
+/*INLINE_CSS*/
+/*LIVE_CSS*/
+</style>
+</head>
+<body>
+<header class="bar">
+  <span id="live" class="live" hidden>● LIVE</span>
+  <h1 id="title">Editz AI Team · Meeting</h1>
+  <span id="clock" class="clock">00:00</span>
+  <button id="fullscreen" class="icon" title="Full screen (F)" aria-label="Full screen">⛶</button>
+</header>
+
+<p id="status" class="status" role="status">Meeting ka intezaar…</p>
+<p class="status"><button id="demo-btn" class="chip" hidden>🎬 Demo dekho (sample meeting)</button></p>
+<p id="warn" class="warn" hidden></p>
+
+<main class="stage">
+  <section id="grid" class="grid" aria-label="Meeting tiles"></section>
+  <aside class="side">
+    <h2>Meeting notes</h2>
+    <ol id="transcript" class="transcript"></ol>
+    <section id="result" class="result" hidden>
+      <h2>✅ Reel Pack ready</h2>
+      <p><b>Hook:</b> <span id="r-hook"></span></p>
+      <p><b>Keyword:</b> <span id="r-keyword"></span></p>
+      <p><b>Ab karo:</b> <span id="r-next"></span></p>
+      <button id="replay" class="btn small">🔁 Dobara suno</button>
+    </section>
+  </aside>
+</main>
+
+<footer id="caption" class="caption" aria-live="polite">
+  <span id="caption-who" class="who"></span>
+  <span id="caption-text"></span>
+</footer>
+
+<!--LIVE_SLOT-->
+<div id="overlay" class="overlay">
+  <div class="card">
+    <div class="big">🟢</div>
+    <h2>Editz AI Team ki meeting</h2>
+    <p>Har agent apni report bolega. Awaaz ke liye neeche dabao.</p>
+    <button id="start" class="btn">▶ Meeting shuru (awaaz ke saath)</button>
+    <button id="start-mute" class="btn ghost">🔇 Bina awaaz</button>
+    <p class="hint">Shortcut: Space = shuru · M = mute · F = full screen</p>
+  </div>
+</div>
+
+<!--LIVE_CONFIG-->
+<script>
+//INLINE_CORE
+</script>
+<script>
+//INLINE_UI
+</script>
+<!--LIVE_SCRIPT-->
+</body>
+</html>
