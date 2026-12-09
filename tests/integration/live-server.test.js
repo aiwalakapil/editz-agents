@@ -220,13 +220,17 @@ test("setup: hello tells the page if Claude Code was found (for the Claude butto
   const s = sse(live.port, live.token);
   try {
     const hello = await s.waitFor((e) => e.type === "hello");
-    assert.deepEqual(hello.setup, { claude: true });
+    assert.equal(hello.setup.claude, true);
+    assert.equal(hello.setup.profile, false);
+    assert.equal(hello.setup.shots, 0);
+    assert.equal(hello.setup.study, null);
+    assert.equal(hello.setup.folder, live.dir);
   } finally { s.close(); await live.close(); }
 
   const missing = await startLive({ claude: { bin: "C:/nahi/hai/claude.exe", prefix: [] } });
   const s2 = sse(missing.port, missing.token);
   try {
-    assert.deepEqual((await s2.waitFor((e) => e.type === "hello")).setup, { claude: false });
+    assert.equal((await s2.waitFor((e) => e.type === "hello")).setup.claude, false);
   } finally { s2.close(); await missing.close(); }
 });
 
@@ -326,4 +330,45 @@ test("key box: ElevenLabs unreachable -> 502, key not kept", async () => {
     assert.match(r.json.error, /internet|pahunch/);
     assert.equal((await request(live.port, "POST", "/api/voice", { body: { on: true }, token: live.token })).status, 400);
   } finally { await live.close(); }
+});
+
+const PNG = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), Buffer.alloc(64)]);
+
+test("upload: Insta screenshots go to my-insta/ (token, images only, safe names), setup counts them", async () => {
+  const live = await startLive();
+  const s = sse(live.port, live.token);
+  const origin = "http://127.0.0.1:" + live.port;
+  try {
+    await s.waitFor((e) => e.type === "hello");
+    assert.equal((await request(live.port, "POST", "/api/upload?name=a.png", { body: PNG })).status, 403, "token needed");
+    const bad = await request(live.port, "POST", "/api/upload?name=evil.png", { body: Buffer.from("<script>alert(1)</script>"), token: live.token, origin });
+    assert.equal(bad.status, 400, "not an image");
+    const r1 = await request(live.port, "POST", "/api/upload?name=" + encodeURIComponent("../../Insights top reels.PNG"), { body: PNG, token: live.token, origin });
+    assert.equal(r1.status, 200);
+    assert.equal(r1.json.saved, "my-insta/Insights-top-reels.png");
+    const r2 = await request(live.port, "POST", "/api/upload?name=" + encodeURIComponent("../../Insights top reels.PNG"), { body: PNG, token: live.token, origin });
+    assert.equal(r2.json.saved, "my-insta/Insights-top-reels-2.png", "never overwrites");
+    assert.deepEqual(fs.readdirSync(require("node:path").join(live.dir, "my-insta")).sort(), ["Insights-top-reels-2.png", "Insights-top-reels.png"]);
+    const st = await s.waitFor((e) => e.type === "setup" && e.shots === 2);
+    assert.equal(st.study, null);
+  } finally { s.close(); await live.close(); }
+});
+
+test("study mode: runs /study in a fresh Claude session; setup is sent again when the turn ends", async () => {
+  const live = await startLive({ profile: PROFILE });
+  const s = sse(live.port, live.token);
+  const origin = "http://127.0.0.1:" + live.port;
+  try {
+    await s.waitFor((e) => e.type === "hello");
+    fs.writeFileSync(require("node:path").join(live.dir, "insta-study.md"), "# Insta Study");
+    const r = await request(live.port, "POST", "/api/say", { body: { text: "@kapil, editing tips", mode: "study" }, token: live.token, origin });
+    assert.equal(r.status, 202);
+    await s.waitFor((e) => e.type === "busy" && e.busy === false);
+    const [args] = live.argsLog();
+    assert.equal(args[args.indexOf("-p") + 1], "/study @kapil, editing tips");
+    assert.ok(!args.includes("--resume"));
+    const st = await s.waitFor((e) => e.type === "setup" && e.study);
+    assert.match(st.study, /^\d{4}-\d{2}-\d{2}$/);
+    assert.equal(st.profile, true);
+  } finally { s.close(); await live.close(); }
 });
