@@ -7,18 +7,24 @@ class MeetingState {
     this.m = { version: 1, title, boss: { name: boss, photo: null }, status: "done", working: null, lines: [], result: { hook: null, keyword: null, next: null } };
     this.turnAgents = new Set();
     this.fileSeen = new Map(); // meeting.js path -> Set of its line numbers already handled
+    this.lastN = 0; // line numbers keep growing, so a page that saw old lines still plays the new ones
   }
   startTurn(text) {
     this.m.status = "running";
     this.m.working = null;
     this.turnAgents = new Set();
     const idea = String(text || "").replace(/^\/meeting\s*/i, "").trim();
+    if (/^\/meeting/i.test(String(text || "").trim())) {
+      // a new meeting starts with a clean board (old lines stay in their reels/ folder)
+      this.m.lines = [];
+      this.m.result = { hook: null, keyword: null, next: null };
+    }
     if (/^\/meeting/i.test(String(text || "").trim()) && idea) this.m.title = "AI Team · " + (idea.length > 48 ? idea.slice(0, 47) + "…" : idea);
   }
   addLine(agent, text) {
     if (!agent || !text || this.turnAgents.has(agent)) return false;
     if (this.m.lines.some((l) => l.agent === agent && l.text === text)) return false;
-    this.m.lines.push({ n: this.m.lines.length + 1, agent, text });
+    this.m.lines.push({ n: ++this.lastN, agent, text });
     this.turnAgents.add(agent);
     return true;
   }
