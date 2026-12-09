@@ -56,9 +56,9 @@ async function startLive(opts = {}) {
 
 function request(port, method, p, { body, token, host, origin, raw } = {}) {
   return new Promise((resolve, reject) => {
-    const data = body === undefined ? null : Buffer.from(typeof body === "string" ? body : JSON.stringify(body));
+    const data = body === undefined ? null : Buffer.isBuffer(body) ? body : Buffer.from(typeof body === "string" ? body : JSON.stringify(body));
     const headers = { host: host || "127.0.0.1:" + port };
-    if (data) { headers["content-type"] = "application/json"; headers["content-length"] = data.length; }
+    if (data) { headers["content-type"] = Buffer.isBuffer(body) ? "application/octet-stream" : "application/json"; headers["content-length"] = data.length; }
     if (token) headers["x-editz-token"] = token;
     if (origin) headers.origin = origin;
     const req = http.request({ host: "127.0.0.1", port, method, path: p, headers }, (res) => {
