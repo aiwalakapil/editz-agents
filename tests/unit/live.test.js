@@ -245,3 +245,23 @@ test("MeetingState: one line per agent per turn, and lines merged from meeting.j
   assert.equal(m.snapshot().result.keyword, "CLIENT");
   assert.equal(m.snapshot().status, "running", "file status never ends the turn; the process exit does");
 });
+
+test("MeetingState: a new /meeting clears the board, follow-ups keep it, line numbers keep growing", () => {
+  const core = require("../../meeting-screen/src/core.js");
+  const m = new MeetingState();
+  m.startTurn("/meeting pehli reel");
+  m.apply({ type: "line", agent: "research", text: "Boss, A." });
+  m.apply({ type: "result", ok: true, text: "Hook: purana hook" });
+  const first = m.snapshot();
+  m.startTurn("Editor Agent, edit guideline do"); // follow-up: same board
+  m.apply({ type: "line", agent: "editor", text: "Boss, B." });
+  assert.equal(m.snapshot().lines.length, 2);
+  m.startTurn("/meeting doosri reel"); // new meeting: clean board
+  const clean = m.snapshot();
+  assert.equal(clean.lines.length, 0);
+  assert.equal(clean.result.hook, null);
+  m.apply({ type: "line", agent: "research", text: "Boss, C." });
+  const next = m.snapshot();
+  assert.equal(next.lines[0].n, 3);
+  assert.equal(core.newLines(first, next).length, 1, "a page that saw the old meeting still gets the new line");
+});
