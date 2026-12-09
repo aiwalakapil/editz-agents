@@ -213,3 +213,32 @@ test("idle: before anything is said the screen invites you to talk (no LIVE badg
     await page.waitForFunction(() => /khatam|Ho gaya/.test(document.getElementById("status").textContent), { timeout: 15000 });
   } finally { await page.close(); await live.close(); }
 });
+
+test("first run: 3 steps; 📷 uploads Insta screenshots to my-insta/, then Study mode is ready; talking hushes the team", async () => {
+  const fs = require("node:fs");
+  const os = require("node:os");
+  const path = require("node:path");
+  const live = await startLive();
+  const { page, errors } = await open(live);
+  try {
+    await page.waitForFunction(() => /✅/.test(document.querySelector("#step1 .st").textContent));
+    assert.match(await page.$eval("#step2 .st", (e) => e.textContent), /⬜/);
+    assert.match(await page.$eval("#folder", (e) => e.textContent), /Files:/);
+    const shot = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "editz-shot-")), "insights.png");
+    fs.writeFileSync(shot, Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), Buffer.alloc(32)]));
+    const input = await page.$("#shots-input");
+    await input.uploadFile(shot);
+    await page.waitForFunction(() => /📷 1/.test(document.querySelector("#step2 .st").textContent));
+    assert.equal(await page.$eval("#mode", (e) => e.value), "study");
+    assert.ok(fs.existsSync(path.join(live.dir, "my-insta", "insights.png")));
+    // the Boss starts talking: whatever the team was saying stops
+    await page.evaluate(() => window.EditzMeeting.hush());
+    assert.equal(await page.evaluate(() => window.EditzMeeting.debug().player.playing), null);
+    await page.type("#say-input", "@kapil, editing tips");
+    await page.keyboard.press("Enter");
+    await page.waitForFunction(() => !document.getElementById("stop").hidden || [...document.querySelectorAll(".msg.boss")].length > 0);
+    await page.waitForFunction(() => document.getElementById("send").textContent.indexOf("Bhejo") >= 0, { timeout: 15000 });
+    assert.ok(live.argsLog()[0].includes("/study @kapil, editing tips"));
+    assert.deepEqual(errors, []);
+  } finally { await page.close(); await live.close(); }
+});
