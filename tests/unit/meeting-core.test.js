@@ -184,3 +184,24 @@ test("timings: reading time and safety timer scale with text and speed", () => {
   assert.ok(core.safetyMs("abc", 1) > 2000);
   assert.ok(core.safetyMs("abc", 20) < 200);
 });
+
+test("player: hush stops the current line, drops the queue and never replays them", () => {
+  const L = (n) => ({ n, agent: "script", text: "line " + n });
+  let s = core.playerInit();
+  s = core.playerReduce(s, { type: "start" });
+  s = core.playerReduce(s, { type: "enqueue", lines: [L(1), L(2), L(3)] });
+  assert.equal(s.playing.n, 1);
+  s = core.playerReduce(s, { type: "hush" });
+  assert.equal(s.playing, null);
+  assert.deepEqual(s.queue, []);
+  s = core.playerReduce(s, { type: "enqueue", lines: [L(1), L(2), L(3), L(4)] });
+  assert.equal(s.playing.n, 4); // only the new line speaks
+});
+
+test("player: hush with lines marks them heard without speaking (page reopened)", () => {
+  const L = (n) => ({ n, agent: "dm", text: "line " + n });
+  let s = core.playerReduce(core.playerInit(), { type: "hush", lines: [L(1), L(2)] });
+  s = core.playerReduce(s, { type: "start" });
+  s = core.playerReduce(s, { type: "enqueue", lines: [L(1), L(2)] });
+  assert.equal(s.playing, null);
+});
