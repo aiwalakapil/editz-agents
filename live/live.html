@@ -136,6 +136,13 @@ body {
 .chip.link { text-decoration: none; display: inline-block; }
 .chip:disabled { opacity: .5; cursor: progress; }
 @media (max-aspect-ratio: 1/1) { .setup-grid { grid-template-columns: 1fr; } }
+.steps { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 13px; }
+.steps-title { font-weight: 800; }
+.step { border: 1px solid var(--line); background: var(--tile); color: var(--text); border-radius: 10px; padding: 6px 10px; cursor: pointer; font-size: 13px; }
+.step.done { border-color: var(--green); }
+.step.next { border-color: #ffd166; box-shadow: 0 0 0 2px #ffd16644; }
+.step .st { margin-left: 4px; }
+.folder { margin-left: auto; font-size: 12px; }
 </style>
 </head>
 <body>
@@ -171,6 +178,13 @@ body {
 </footer>
 
 <section id="talk" class="talk" aria-label="Team se baat">
+  <div id="steps" class="steps" aria-label="Pehli baar: 3 steps">
+    <span class="steps-title">🚀 Pehli baar? 3 steps</span>
+    <button type="button" id="step1" class="step">1️⃣ Setup <span class="st"></span></button>
+    <button type="button" id="step2" class="step">2️⃣ 📷 Insta screenshots + 📊 Study <span class="st"></span></button>
+    <button type="button" id="step3" class="step">3️⃣ 🎬 Agli reel ki meeting <span class="st"></span></button>
+    <span id="folder" class="muted folder"></span>
+  </div>
   <details id="setup" class="setup">
     <summary>⚙️ Setup <span id="setup-sum" class="muted"></span></summary>
     <div class="setup-grid">
@@ -205,7 +219,10 @@ body {
     <select id="mode" aria-label="Kya karna hai">
       <option value="meeting">🎬 Nayi meeting</option>
       <option value="chat">💬 Team se baat</option>
+      <option value="study">📊 Meri Insta Study</option>
     </select>
+    <button type="button" id="shots" class="round" title="Instagram Insights ke screenshots daalo" aria-label="Screenshots daalo">📷</button>
+    <input type="file" id="shots-input" accept="image/png,image/jpeg,image/webp" multiple hidden>
     <button type="button" id="mic" class="round" title="Bolo (mic)" aria-label="Mic">🎤</button>
     <input id="say-input" placeholder="Bolo ya likho… jaise: client ke changes pe skit" maxlength="2000">
     <button type="submit" id="send" class="send">Bhejo ➤</button>
@@ -386,6 +403,13 @@ body {
       case "start":
         s.started = true;
         return advance(s);
+      case "hush":
+        if (s.playing) s.played.add(s.playing.n);
+        s.queue.forEach(function (q) { s.played.add(q.n); });
+        (action.lines || []).forEach(function (l) { s.played.add(l.n); });
+        s.playing = null;
+        s.queue = [];
+        return s;
       case "ended":
       case "error":
         if (s.playing) s.played.add(s.playing.n);
@@ -705,13 +729,22 @@ body {
   }
 
   // ---------- data ----------
-  function apply(raw) {
+  function apply(raw, opts) {
     var res = C.normalizeMeeting(raw);
     var fresh = C.newLines(meeting, res.meeting);
     meeting = res.meeting;
     showWarn(res.errors.length ? "⚠️ meeting.js mein kuch gadbad: " + res.errors[0] : "");
-    if (fresh.length) dispatch({ type: "enqueue", lines: fresh });
+    if (fresh.length && opts && opts.silent) dispatch({ type: "hush", lines: fresh });
+    else if (fresh.length) dispatch({ type: "enqueue", lines: fresh });
     else render();
+  }
+  // The Boss is talking: stop the current line now and drop what was waiting (it stays in the notes).
+  function hush() {
+    token++;
+    if (currentAudio) try { currentAudio.pause(); } catch (e) {}
+    currentAudio = null;
+    if (window.speechSynthesis && window.speechSynthesis.cancel) window.speechSynthesis.cancel();
+    dispatch({ type: "hush" });
   }
   function showWarn(msg) {
     $("warn").textContent = msg;
@@ -822,6 +855,7 @@ body {
     },
     stop: function () { stopped = true; },
     apply: apply,
+    hush: hush,
     start: start,
   };
 
@@ -843,7 +877,7 @@ body {
   var M = window.EditzMeeting;
   var busy = false;
   var voice = { available: false, on: false, left: 0, limit: 0, model: "" };
-  var setup = { claude: true };
+  var setup = { claude: true, profile: false, shots: 0, study: null, folder: "" };
   var started = false;
 
   function addMsg(who, text) {
@@ -857,11 +891,14 @@ body {
     $("live-error").textContent = msg ? "❌ " + msg : "";
     $("live-error").hidden = !msg;
   }
+  // A question asked while the team is working waits here and goes as soon as the team is free.
+  var queued = null;
   function setBusy(b) {
     busy = b;
-    $("send").disabled = b;
-    $("send").textContent = b ? "Team kaam kar rahi hai…" : "Bhejo ➤";
+    $("send").disabled = false;
+    $("send").textContent = b ? "⏳ Line mein daalo" : "Bhejo ➤";
     $("stop").hidden = !b;
+    if (!b && queued) { var q = queued; queued = null; addMsg("note", "📨 Line wala sawaal bhej diya"); send(q); }
   }
   function renderVoice() {
     var t = $("voice-toggle");
@@ -898,6 +935,45 @@ body {
     if (voice.available) keyMsg(accountText(), "ok");
     else if ($("key-status").className !== "bad") keyMsg("Key nahi hai: free browser voice chalegi. ElevenLabs ki awaaz chahiye toh key daalo.");
     if (!setup.claude) $("setup").open = true;
+    renderSteps();
+  }
+  // 🚀 first-run steps: 1 Setup · 2 Insta screenshots + Study · 3 next reel meeting
+  function renderSteps() {
+    var s1 = !!setup.claude, s2 = !!setup.study, s3 = !!madeMeeting;
+    var mark = function (id, done, isNext, text) {
+      var b = $(id);
+      b.classList.toggle("done", done);
+      b.classList.toggle("next", !done && isNext);
+      b.querySelector(".st").textContent = text;
+    };
+    mark("step1", s1, true, s1 ? "✅" : "❌ Claude");
+    mark("step2", s2, s1, s2 ? "✅ " + setup.study : setup.shots ? "📷 " + setup.shots + " · ab Study" : "⬜");
+    mark("step3", s3, s1 && s2, s3 ? "✅" : "⬜");
+    $("folder").textContent = setup.folder ? "📁 Files: " + setup.folder : "";
+  }
+  var madeMeeting = false;
+  function pickShots() { unlockSound(); $("shots-input").click(); }
+  function uploadShots(files) {
+    files = Array.prototype.slice.call(files || []);
+    if (!files.length) return;
+    showError("");
+    var done = 0, saved = 0;
+    addMsg("note", "📷 " + files.length + " screenshot upload ho rahe hain…");
+    files.forEach(function (f) {
+      fetch("/api/upload?name=" + encodeURIComponent(f.name), { method: "POST", headers: { "x-editz-token": TOKEN, "content-type": "application/octet-stream" }, body: f })
+        .then(function (r) { return r.json().then(function (j) { return { status: r.status, json: j }; }); })
+        .then(function (r) { if (r.status === 200) saved++; else showError(f.name + ": " + (r.json.error || r.status)); }, function () { showError("Upload nahi hua: " + f.name); })
+        .then(function () {
+          if (++done < files.length) return;
+          if (saved) {
+            addMsg("note", "✅ " + saved + " screenshot save: my-insta/ · Ab 📊 Study: handle aur niche bolo/likho, phir Bhejo");
+            $("mode").value = "study";
+            if (!$("say-input").value) $("say-input").placeholder = "Jaise: @mera.handle, video editing tips · study karo";
+            $("say-input").focus();
+          }
+          $("shots-input").value = "";
+        });
+    });
   }
   function saveKey() {
     var input = $("el-key");
@@ -942,14 +1018,23 @@ body {
 
   function send(text) {
     text = (text || "").trim();
-    if (!text || busy) return;
+    if (!text) return;
     unlockSound();
+    M.hush();
+    if (busy) {
+      queued = queued ? queued + " | " + text : text;
+      $("say-input").value = "";
+      addMsg("note", "⏳ Team abhi kaam kar rahi hai. Ye sawaal line mein hai, kaam khatam hote hi apne aap jayega: " + text);
+      return;
+    }
     showError("");
     var mode = $("mode").value;
     post("/api/say", { text: text, mode: mode }).then(function (r) {
       if (r.status === 202) {
         $("say-input").value = "";
-        if (mode === "meeting") $("mode").value = "chat"; // next message continues with the same team
+        if (mode === "meeting") madeMeeting = true;
+        if (mode === "meeting" || mode === "study") $("mode").value = "chat"; // next message continues with the same team
+        renderSteps();
       } else showError(r.json.error || "Bhej nahi paaye (" + r.status + ")");
     }, function () { showError("Server se connection toot gaya. Terminal mein Live dobara chalao."); });
   }
@@ -959,14 +1044,17 @@ body {
   es.onmessage = function (m) {
     var ev = JSON.parse(m.data);
     if (ev.type === "hello") {
-      M.apply(ev.meeting);
+      M.apply(ev.meeting, { silent: true }); // page (re)opened: old lines are shown, not spoken again
       setBusy(ev.busy);
+      if (ev.busy || ev.team) $("mode").value = "chat"; // a team is already on the call: keep talking to it
       voice = ev.voice;
       if (ev.setup) setup = ev.setup;
+      madeMeeting = !!(ev.meeting && ev.meeting.lines && ev.meeting.lines.length);
       renderVoice();
     } else if (ev.type === "state") M.apply(ev.meeting);
     else if (ev.type === "chat") addMsg(ev.who === "boss" ? "boss" : "lead", ev.text);
     else if (ev.type === "busy") setBusy(ev.busy);
+    else if (ev.type === "setup") { setup = ev; renderSteps(); }
     else if (ev.type === "voice") { voice = ev; renderVoice(); }
     else if (ev.type === "error") showError(ev.message);
     else if (ev.type === "stopped") addMsg("note", "⏹ Rok diya");
@@ -979,6 +1067,20 @@ body {
   // ---------- controls ----------
   $("say-form").addEventListener("submit", function (e) { e.preventDefault(); send($("say-input").value); });
   $("stop").onclick = function () { post("/api/stop"); };
+  $("shots").onclick = pickShots;
+  $("shots-input").addEventListener("change", function () { uploadShots(this.files); });
+  $("step1").onclick = function () { $("setup").open = !$("setup").open; };
+  $("step2").onclick = function () {
+    if (!setup.shots) return pickShots();
+    $("mode").value = "study";
+    $("say-input").placeholder = "Jaise: @mera.handle, video editing tips · study karo";
+    $("say-input").focus();
+  };
+  $("step3").onclick = function () {
+    $("mode").value = "meeting";
+    $("say-input").placeholder = "Agli reel ka idea bolo… ya likho: tum idea do";
+    $("say-input").focus();
+  };
   $("voice-toggle").onclick = function () {
     unlockSound();
     var turnOn = !voice.on;
@@ -1014,6 +1116,7 @@ body {
   } else {
     $("mic").onclick = function () {
       unlockSound();
+      M.hush(); // Boss is about to talk: the team goes quiet
       if (listening) { rec.stop(); return; }
       rec = new SR();
       rec.lang = "hi-IN";

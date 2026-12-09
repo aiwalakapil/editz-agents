@@ -33,6 +33,16 @@ function createLiveServer(opts = {}) {
   const token = sec.newToken();
   const pagePath = opts.pagePath || path.join(__dirname, "live.html");
   const claudeFound = !!claude.bin && (path.isAbsolute(claude.bin) ? fs.existsSync(claude.bin) : true);
+  // First-run steps the page shows: profile, Instagram screenshots, Insta Study.
+  const shotsDir = path.join(cwd, "my-insta");
+  const IMG = /\.(png|jpe?g|webp)$/i;
+  function setupStatus() {
+    let shots = 0;
+    try { shots = fs.readdirSync(shotsDir).filter((f) => IMG.test(f)).length; } catch {}
+    let study = null;
+    try { study = fs.statSync(path.join(cwd, "insta-study.md")).mtime.toISOString().slice(0, 10); } catch {}
+    return { claude: claudeFound, profile: fs.existsSync(path.join(cwd, "editz-profile.md")), shots, study, folder: cwd };
+  }
 
   let profile = "";
   try { profile = fs.readFileSync(path.join(cwd, "editz-profile.md"), "utf8"); } catch {}
@@ -43,7 +53,11 @@ function createLiveServer(opts = {}) {
   const clients = new Set();
   let busy = false;
   let child = null;
+  // The team's Claude session survives a Live restart (same folder = same team memory).
+  const sessionFile = path.join(cwd, ".editz-live-session");
   let sessionId = null;
+  try { sessionId = fs.readFileSync(sessionFile, "utf8").trim() || null; } catch {}
+  const saveSession = (id) => { sessionId = id || null; try { if (id) fs.writeFileSync(sessionFile, id); else fs.unlinkSync(sessionFile); } catch {} };
   let voiceOn = false;
   let port = 0;
   const ttsCache = new Map();
@@ -100,8 +114,9 @@ function createLiveServer(opts = {}) {
 
   // ---------- one Claude turn ----------
   function run(text, mode) {
-    const full = mode === "meeting" && !text.startsWith("/") ? "/meeting " + text : text;
-    if (mode === "meeting") sessionId = null; // a new meeting = a fresh Claude session
+    const cmd = mode === "meeting" ? "/meeting " : mode === "study" ? "/study " : "";
+    const full = cmd && !text.startsWith("/") ? cmd + text : text;
+    if (mode === "meeting" || mode === "study") saveSession(null); // a new meeting / study = a fresh Claude session
     busy = true;
     broadcast({ type: "busy", busy: true });
     broadcast({ type: "chat", who: "boss", text });
@@ -129,13 +144,14 @@ function createLiveServer(opts = {}) {
       child = null;
       busy = false;
       broadcast({ type: "busy", busy: false });
+      broadcast({ type: "setup", ...setupStatus() });
     };
     const handle = (ev) => {
-      if (ev.type === "session") { sessionId = ev.id; return; }
+      if (ev.type === "session") { saveSession(ev.id); return; }
       if (ev.type === "chat") return broadcast({ type: "chat", who: "lead", text: ev.text });
       if (ev.type === "result") {
         lastResult = ev;
-        if (ev.sessionId) sessionId = ev.sessionId;
+        if (ev.sessionId) saveSession(ev.sessionId);
         return broadcast({ type: "result", ok: ev.ok, cost: ev.cost, denied: ev.denied, text: ev.text });
       }
       state.apply(ev);
@@ -218,7 +234,7 @@ function createLiveServer(opts = {}) {
       if (route === "GET /api/events") {
         if (!guard(req, res, url, true)) return;
         res.writeHead(200, { "content-type": "text/event-stream; charset=utf-8", "cache-control": "no-store", connection: "keep-alive" });
-        res.write("data: " + JSON.stringify({ type: "hello", meeting: state.snapshot(), busy, voice: voiceStatus(), setup: { claude: claudeFound } }) + "\n\n");
+        res.write("data: " + JSON.stringify({ type: "hello", meeting: state.snapshot(), busy, team: !!sessionId, voice: voiceStatus(), setup: setupStatus() }) + "\n\n");
         clients.add(res);
         const ping = setInterval(() => res.write(": ping\n\n"), 20000);
         req.on("close", () => { clearInterval(ping); clients.delete(res); });
@@ -230,8 +246,34 @@ function createLiveServer(opts = {}) {
         const text = body && typeof body.text === "string" ? body.text.trim().slice(0, 4000) : "";
         if (!text) return json(res, 400, { error: "Kuch bolo ya likho" });
         if (busy) return json(res, 409, { error: "Team abhi kaam kar rahi hai. Ruko ya ⏹ Stop dabao." });
-        run(text, body.mode === "meeting" ? "meeting" : "chat");
+        run(text, body.mode === "meeting" || body.mode === "study" ? body.mode : "chat");
         return json(res, 202, { ok: true });
+      }
+      if (route === "POST /api/upload") {
+        // Instagram Insights screenshots -> <folder>/my-insta/ (images only, max 15 MB each)
+        if (!guard(req, res, url, true)) return;
+        const raw = String(url.searchParams.get("name") || "screenshot.png");
+        const ext = (IMG.exec(raw) || [".png"])[0].toLowerCase();
+        const stem = raw.replace(IMG, "").replace(/[^a-zA-Z0-9_-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40) || "screenshot";
+        const chunks = [];
+        let size = 0;
+        const ok = await new Promise((resolve) => {
+          req.on("data", (d) => { size += d.length; if (size > 15 * 1024 * 1024) { resolve(false); req.destroy(); } else chunks.push(d); });
+          req.on("end", () => resolve(true));
+          req.on("error", () => resolve(false));
+        });
+        if (!ok) return json(res, 413, { error: "Photo bahut badi hai (max 15 MB)" });
+        const buf = Buffer.concat(chunks);
+        const isImg = (buf[0] === 0x89 && buf[1] === 0x50) || (buf[0] === 0xff && buf[1] === 0xd8) || (buf.slice(0, 4).toString() === "RIFF" && buf.slice(8, 12).toString() === "WEBP");
+        if (!isImg) return json(res, 400, { error: "Sirf photo (PNG / JPG / WEBP) daalo" });
+        if (setupStatus().shots >= 40) return json(res, 400, { error: "my-insta/ mein 40 photos ho gayi. Purani hata do." });
+        fs.mkdirSync(shotsDir, { recursive: true });
+        let name = stem + ext;
+        for (let i = 2; fs.existsSync(path.join(shotsDir, name)); i++) name = stem + "-" + i + ext;
+        fs.writeFileSync(path.join(shotsDir, name), buf);
+        const st = setupStatus();
+        broadcast({ type: "setup", ...st });
+        return json(res, 200, { ok: true, saved: "my-insta/" + name, shots: st.shots });
       }
       if (route === "POST /api/stop") {
         if (!guard(req, res, url, true)) return;
