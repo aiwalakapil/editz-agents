@@ -17,6 +17,38 @@ Free pack from **@editz.by.kapil** (Instagram) · by AI Wala Kapil. Hindi, Hingl
 ```
 Full demo: [`examples/meeting-demo.md`](examples/meeting-demo.md) · Example Reel Pack: [`examples/reel-pack-client/`](examples/reel-pack-client/)
 
+## ⚡ Pehli baar? Poora rasta (Windows, ~15 minute)
+Bolke kaam karwane wala tareeka (**Editz Live**). Mac pe bhi same, bas commands neeche "Mac" wale.
+
+| # | Kya karna hai | Kaise |
+|---|---|---|
+| 1 | **Paid Claude plan** | claude.ai pe Pro ya Max (free plan pe Claude Code nahi chalta) |
+| 2 | **Node.js** | [nodejs.org](https://nodejs.org) → **LTS** download → Next, Next, Install |
+| 3 | **Claude Code** | Start → *PowerShell* → paste: `irm https://claude.ai/install.ps1 \| iex` → terminal band karke naya kholo |
+| 4 | **Login** | PowerShell mein `claude` → "Claude account with subscription" → browser mein **Authorize** → wapas aake `/exit` |
+| 5 | **Editz team** | PowerShell mein paste: `irm https://raw.githubusercontent.com/aiwalakapil/editz-agents/main/install.ps1 \| iex` |
+| 6 | **Editz Live kholo** | Desktop pe **Editz Live** double-click. Browser mein team khul jaayegi (`http://127.0.0.1:4747`) |
+
+Phir browser mein upar **🚀 Pehli baar? 3 steps**:
+1. **1️⃣ Setup:** Claude ✅ dikhna chahiye. Awaaz chahiye toh ElevenLabs key daalo (neeche dekho). Bina key ke free browser voice chalti hai.
+2. **2️⃣ 📷 Insta Study:** Instagram app → Profile → **Professional dashboard** → **Insights** → *Content you shared* → Reels, Last 30 days, sort: Views. 3–5 screenshots lo (list + best reel + kamzor reel ki insights). 📷 dabao, screenshots chuno. Phir bolo/likho: *"@tumhara.handle, tumhara niche · study karo"* → **Bhejo**. 2–4 minute mein `insta-study.md` ban jaati hai: kaunsi reels chali, kyun, aur agli reel ke 3 rules.
+3. **3️⃣ 🎬 Agli reel:** 🎤 dabao aur bolo: *"Agli reel ka plan do"* (ya apna idea). Team study ke hisaab se script, voice text, DM flow aur **edit guideline** banati hai. Phir 💬 *"Script Agent, hook chhota karo"*: sirf wahi agent jawab deta hai. Tum bologe toh team chup ho jaati hai.
+
+### 📁 Sab kuch kahan save hota hai
+| Kya | Kahan |
+|---|---|
+| **Tumhara Editz folder** (sab kaam) | Windows: `Documents\Editz` · Mac: `~/Editz` |
+| Profile (naam, handle, niche, voices) | `Editz/editz-profile.md` |
+| Instagram screenshots | `Editz/my-insta/` |
+| Insta Study (latest + purani) | `Editz/insta-study.md` · `Editz/insta-study/<date>.md` |
+| Har reel ka pack | `Editz/reels/<date>-<idea>/`: `01-research` · `02-script` · `03-voice` · `05-dm` · `06-edit-plan` (edit guideline) · `07-free-gift` |
+| Team ki yaaddasht (Live) | `Editz/.editz-live-session` (delete karo toh team naye sire se) |
+| Agents aur commands | `~/.claude/agents/` · `~/.claude/commands/` |
+| Editz Live app + shortcut | `~/.claude/editz/` (`Editz-Live.cmd` / `editz-live.command`) |
+| ElevenLabs key ("yaad rakho" tick kiya toh) | `~/.claude/editz/elevenlabs.key` (sirf tumhare computer pe) |
+
+Kuch bhi post nahi hota, koi DM nahi jaata, Instagram mein login nahi hota: team sirf tumhare diye screenshots padhti hai aur files banati hai.
+
 ## Team
 | | Agent | Kya karta hai | Tool |
 |---|---|---|---|
@@ -27,7 +59,7 @@ Full demo: [`examples/meeting-demo.md`](examples/meeting-demo.md) · Example Ree
 | ✂️ | `editor-agent` | Edit plan + Claude se edit (AWK Studio) ya phone pe Edits app ke steps | Claude Code / Edits |
 | 💬 | `dm-agent` | Comment-to-DM flow: replies, welcome DM, **follow gate**, main DM, follow-up | GrowDM (our own tool) |
 
-Commands: **`/meeting`** (poori team ek saath) · **`/editz-setup`** (1 minute ka profile, taaki agents tumhe yaad rakhein) · **`/voice-setup`** + **`/voice`** (optional: ElevenLabs se seedha audio files, free account bhi chalega).
+Commands: **`/meeting`** (poori team ek saath) · **`/study`** (apne Instagram screenshots se account ki study) · **`/editz-setup`** (1 minute ka profile, taaki agents tumhe yaad rakhein) · **`/voice-setup`** + **`/voice`** (optional: ElevenLabs se seedha audio files, free account bhi chalega).
 
 Naya 🖥️ **Meeting Screen**: `/meeting` chalte hi browser mein team ki video-call jaisi screen khulti hai. Jo agent kaam kar raha hai uska tile chamakta hai, aur har report bol ke sunayi jaati hai. Aur 🎤 **Editz Live**: mic mein bolo, team kaam karti hai (neeche dekho).
 
@@ -80,6 +112,7 @@ curl -fsSL https://raw.githubusercontent.com/aiwalakapil/editz-agents/main/insta
 Claude ke andar (`❯` ke aage) likho:
 ```
 /editz-setup                      ← sirf pehli baar (5 sawaal)
+/study @handle, niche             ← apne Insta screenshots (my-insta/ folder) ki study
 /meeting aaj ki reel ka idea      ← har reel ke liye
 ```
 
@@ -133,21 +166,17 @@ Mic mein bolo "client ke changes pe skit banao". Team Claude Code mein kaam kart
 
 **Chahiye:** Claude Code (login wala) · [Node.js](https://nodejs.org) 18+ (sirf Live ke liye) · Chrome ya Edge (mic ke liye).
 
-**Chalao** (apne reels folder mein, jaise `editz-demo`):
+**Chalao:** Desktop pe **Editz Live** double-click (installer ne banaya). Ek kaali window khulti hai (server), use band mat karna. Browser apne aap khulega: `http://127.0.0.1:4747`. Band karna ho toh wo kaali window band karo (ya **Ctrl + C**).
 
-Mac:
-```bash
-cd ~/editz-demo && node ~/.claude/editz/live/server.js
-```
-Windows (PowerShell):
-```powershell
-node "$env:USERPROFILE\.claude\editz\live\server.js"
-```
-Browser apne aap khulega: `http://127.0.0.1:4747`. Band karna ho toh terminal mein **Ctrl + C**.
+Shortcut nahi hai? Terminal se:
+- Mac: `cd ~/Editz && node ~/.claude/editz/live/server.js`
+- Windows (PowerShell): `cd "$env:USERPROFILE\Documents\Editz"; node "$env:USERPROFILE\.claude\editz\live\server.js"`
 
 **Use kaise karein:**
-- 🎬 **Nayi meeting**: idea bolo ya likho (🎤 dabao, bolo, apne aap bhej dega).
-- 💬 **Team se baat**: usi meeting pe aage kaam ("DM Agent, keyword badlo").
+- 🚀 **3 steps** (upar): Setup → 📷 Insta screenshots + 📊 Study → 🎬 agli reel. Har step ✅ hota jaata hai.
+- 📷 **Screenshots**: Instagram Insights ke screenshots `my-insta/` mein save hote hain. **📊 Meri Insta Study** mode mein handle + niche bolo → `insta-study.md`.
+- 🎬 **Nayi meeting**: idea bolo ya likho (🎤 dabao, bolo, apne aap bhej dega). Study ho chuki hai toh team usi ke rules se plan karti hai.
+- 💬 **Team se baat**: usi meeting pe aage kaam ("DM Agent, keyword badlo"). Jis agent ka naam lo, sirf wahi bolta hai. Team kaam kar rahi ho tab bhi bolo: sawaal line mein lag jaata hai. 🎤 dabate hi jo bol raha hai wo chup.
 - ⏹ **Stop**: kaam beech mein rokna.
 - ⚙️ **Setup** (page ke neeche): **🔗 Claude kholo** button se claude.ai pe login / plan dekho. Claude Code nahi mila toh install guide ka button bhi dikhega. **ElevenLabs key box** mein key paste karo → **Save + test**. Ye test free hai (0 credit), plan aur bache credits dikhata hai. "Is computer pe yaad rakho" tick karo toh key `~/.claude/editz/elevenlabs.key` mein save hoti hai, sirf tumhare user ke liye. **🗑️ Key hatao** se wo file delete ho jaati hai. Terminal mein key set karne ki zaroorat nahi.
 - 🔈/🎙️ **Awaaz**: free browser voice default hai. ElevenLabs on karne se pehle credits ka hisaab poochta hai. Har session ki limit 1000 credits hai (badalni ho toh `EDITZ_TTS_BUDGET=500` set karo).
@@ -170,7 +199,9 @@ Browser apne aap khulega: `http://127.0.0.1:4747`. Band karna ho toh terminal me
 | Login ke baad bhi kaam nahi | Free plan pe Claude Code nahi chalta | Pro/Max plan chahiye. Bina plan: upar wala **Phone** tareeka use karo |
 | Meeting Screen pe awaaz nahi | ▶ dabaya nahi, ya laptop mute hai | ▶ Meeting shuru dabao · volume check karo · ya 🔇 Bina awaaz se sirf padho |
 | Meeting Screen: "meeting.js abhi likha ja raha hai" | Team Lead file likh raha tha | Kuch second ruko, apne aap theek ho jaata hai |
-| `node` not recognized (Live) | Node.js install nahi | nodejs.org se LTS install karo → terminal band → naya |
+| `node` not recognized (Live) / shortcut "Node.js nahi mila" | Node.js install nahi | nodejs.org se LTS install karo → terminal band → naya |
+| Desktop pe "Editz Live" nahi hai | Installer purana / Desktop OneDrive pe | Installer dobara chalao, ya `~/.claude/editz/Editz-Live.cmd` double-click |
+| 📊 Study: "Pehle screenshots chahiye" | `my-insta/` khaali | 📷 dabao aur Instagram Insights ke screenshots chuno |
 | Live: "Claude login nahi hai" | Claude Code logged out | Terminal mein `claude` → `/login` → Live dobara chalao |
 | Live: 🎤 kaam nahi karta | Mic permission nahi / Safari | Address bar mein 🎤 → Allow. Chrome/Edge use karo. Ya Mac Dictation (Fn Fn) se text box mein bolo |
 
