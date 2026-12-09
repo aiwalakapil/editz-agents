@@ -17,6 +17,7 @@ Print:
 
 ## 2. Know the Boss
 - If `editz-profile.md` exists in the current folder, read it and say one line: "Profile mil gaya: <niche>, <handle> ✅".
+- If `insta-study.md` exists, read it too and say: "Insta Study mili ✅ (<date>)". Give its path to the Research, Script and Editor agents: their ideas, hook and edit must follow its "Agli reel ke 3 rules". If it doesn't exist, add one tip line at the end of the meeting: "Tip: /study se apne account ki study karwao, agli meeting usi data se plan karegi."
 - If not, say: "Pehli meeting hai! 30 second ka setup karte hain." Ask these in ONE message (numbered, short), then write `editz-profile.md` from the answers using the template in the "Profile template" section below:
   1. Tumhara niche kya hai? (jaise: video editing tips, fitness, cooking)
   2. Instagram handle?
@@ -146,6 +147,7 @@ Never post, send DMs or spend credits yourself. The Boss checks everything befor
 - Skit cast (agar series hai): Boss = ..., Research = ..., ...
 - Voice cast (ElevenLabs, /voice-setup se): ...
 - Meeting Screen: on
+- Insta study: (/study ke baad: insta-study.md)
 - Boss photo (optional, Meeting Screen ke liye): 
 - Rules: sirf apne / licensed clips aur music · AI use ho toh bata do
 ```
