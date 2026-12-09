@@ -30,3 +30,10 @@
 .chip.link { text-decoration: none; display: inline-block; }
 .chip:disabled { opacity: .5; cursor: progress; }
 @media (max-aspect-ratio: 1/1) { .setup-grid { grid-template-columns: 1fr; } }
+.steps { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 13px; }
+.steps-title { font-weight: 800; }
+.step { border: 1px solid var(--line); background: var(--tile); color: var(--text); border-radius: 10px; padding: 6px 10px; cursor: pointer; font-size: 13px; }
+.step.done { border-color: var(--green); }
+.step.next { border-color: #ffd166; box-shadow: 0 0 0 2px #ffd16644; }
+.step .st { margin-left: 4px; }
+.folder { margin-left: auto; font-size: 12px; }

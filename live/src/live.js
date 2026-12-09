@@ -6,7 +6,7 @@
   var M = window.EditzMeeting;
   var busy = false;
   var voice = { available: false, on: false, left: 0, limit: 0, model: "" };
-  var setup = { claude: true };
+  var setup = { claude: true, profile: false, shots: 0, study: null, folder: "" };
   var started = false;
 
   function addMsg(who, text) {
@@ -20,11 +20,14 @@
     $("live-error").textContent = msg ? "❌ " + msg : "";
     $("live-error").hidden = !msg;
   }
+  // A question asked while the team is working waits here and goes as soon as the team is free.
+  var queued = null;
   function setBusy(b) {
     busy = b;
-    $("send").disabled = b;
-    $("send").textContent = b ? "Team kaam kar rahi hai…" : "Bhejo ➤";
+    $("send").disabled = false;
+    $("send").textContent = b ? "⏳ Line mein daalo" : "Bhejo ➤";
     $("stop").hidden = !b;
+    if (!b && queued) { var q = queued; queued = null; addMsg("note", "📨 Line wala sawaal bhej diya"); send(q); }
   }
   function renderVoice() {
     var t = $("voice-toggle");
@@ -61,6 +64,45 @@
     if (voice.available) keyMsg(accountText(), "ok");
     else if ($("key-status").className !== "bad") keyMsg("Key nahi hai: free browser voice chalegi. ElevenLabs ki awaaz chahiye toh key daalo.");
     if (!setup.claude) $("setup").open = true;
+    renderSteps();
+  }
+  // 🚀 first-run steps: 1 Setup · 2 Insta screenshots + Study · 3 next reel meeting
+  function renderSteps() {
+    var s1 = !!setup.claude, s2 = !!setup.study, s3 = !!madeMeeting;
+    var mark = function (id, done, isNext, text) {
+      var b = $(id);
+      b.classList.toggle("done", done);
+      b.classList.toggle("next", !done && isNext);
+      b.querySelector(".st").textContent = text;
+    };
+    mark("step1", s1, true, s1 ? "✅" : "❌ Claude");
+    mark("step2", s2, s1, s2 ? "✅ " + setup.study : setup.shots ? "📷 " + setup.shots + " · ab Study" : "⬜");
+    mark("step3", s3, s1 && s2, s3 ? "✅" : "⬜");
+    $("folder").textContent = setup.folder ? "📁 Files: " + setup.folder : "";
+  }
+  var madeMeeting = false;
+  function pickShots() { unlockSound(); $("shots-input").click(); }
+  function uploadShots(files) {
+    files = Array.prototype.slice.call(files || []);
+    if (!files.length) return;
+    showError("");
+    var done = 0, saved = 0;
+    addMsg("note", "📷 " + files.length + " screenshot upload ho rahe hain…");
+    files.forEach(function (f) {
+      fetch("/api/upload?name=" + encodeURIComponent(f.name), { method: "POST", headers: { "x-editz-token": TOKEN, "content-type": "application/octet-stream" }, body: f })
+        .then(function (r) { return r.json().then(function (j) { return { status: r.status, json: j }; }); })
+        .then(function (r) { if (r.status === 200) saved++; else showError(f.name + ": " + (r.json.error || r.status)); }, function () { showError("Upload nahi hua: " + f.name); })
+        .then(function () {
+          if (++done < files.length) return;
+          if (saved) {
+            addMsg("note", "✅ " + saved + " screenshot save: my-insta/ · Ab 📊 Study: handle aur niche bolo/likho, phir Bhejo");
+            $("mode").value = "study";
+            if (!$("say-input").value) $("say-input").placeholder = "Jaise: @mera.handle, video editing tips · study karo";
+            $("say-input").focus();
+          }
+          $("shots-input").value = "";
+        });
+    });
   }
   function saveKey() {
     var input = $("el-key");
@@ -105,14 +147,23 @@
 
   function send(text) {
     text = (text || "").trim();
-    if (!text || busy) return;
+    if (!text) return;
     unlockSound();
+    M.hush();
+    if (busy) {
+      queued = queued ? queued + " | " + text : text;
+      $("say-input").value = "";
+      addMsg("note", "⏳ Team abhi kaam kar rahi hai. Ye sawaal line mein hai, kaam khatam hote hi apne aap jayega: " + text);
+      return;
+    }
     showError("");
     var mode = $("mode").value;
     post("/api/say", { text: text, mode: mode }).then(function (r) {
       if (r.status === 202) {
         $("say-input").value = "";
-        if (mode === "meeting") $("mode").value = "chat"; // next message continues with the same team
+        if (mode === "meeting") madeMeeting = true;
+        if (mode === "meeting" || mode === "study") $("mode").value = "chat"; // next message continues with the same team
+        renderSteps();
       } else showError(r.json.error || "Bhej nahi paaye (" + r.status + ")");
     }, function () { showError("Server se connection toot gaya. Terminal mein Live dobara chalao."); });
   }
@@ -122,14 +173,17 @@
   es.onmessage = function (m) {
     var ev = JSON.parse(m.data);
     if (ev.type === "hello") {
-      M.apply(ev.meeting);
+      M.apply(ev.meeting, { silent: true }); // page (re)opened: old lines are shown, not spoken again
       setBusy(ev.busy);
+      if (ev.busy || ev.team) $("mode").value = "chat"; // a team is already on the call: keep talking to it
       voice = ev.voice;
       if (ev.setup) setup = ev.setup;
+      madeMeeting = !!(ev.meeting && ev.meeting.lines && ev.meeting.lines.length);
       renderVoice();
     } else if (ev.type === "state") M.apply(ev.meeting);
     else if (ev.type === "chat") addMsg(ev.who === "boss" ? "boss" : "lead", ev.text);
     else if (ev.type === "busy") setBusy(ev.busy);
+    else if (ev.type === "setup") { setup = ev; renderSteps(); }
     else if (ev.type === "voice") { voice = ev; renderVoice(); }
     else if (ev.type === "error") showError(ev.message);
     else if (ev.type === "stopped") addMsg("note", "⏹ Rok diya");
@@ -142,6 +196,20 @@
   // ---------- controls ----------
   $("say-form").addEventListener("submit", function (e) { e.preventDefault(); send($("say-input").value); });
   $("stop").onclick = function () { post("/api/stop"); };
+  $("shots").onclick = pickShots;
+  $("shots-input").addEventListener("change", function () { uploadShots(this.files); });
+  $("step1").onclick = function () { $("setup").open = !$("setup").open; };
+  $("step2").onclick = function () {
+    if (!setup.shots) return pickShots();
+    $("mode").value = "study";
+    $("say-input").placeholder = "Jaise: @mera.handle, video editing tips · study karo";
+    $("say-input").focus();
+  };
+  $("step3").onclick = function () {
+    $("mode").value = "meeting";
+    $("say-input").placeholder = "Agli reel ka idea bolo… ya likho: tum idea do";
+    $("say-input").focus();
+  };
   $("voice-toggle").onclick = function () {
     unlockSound();
     var turnOn = !voice.on;
@@ -177,6 +245,7 @@
   } else {
     $("mic").onclick = function () {
       unlockSound();
+      M.hush(); // Boss is about to talk: the team goes quiet
       if (listening) { rec.stop(); return; }
       rec = new SR();
       rec.lang = "hi-IN";

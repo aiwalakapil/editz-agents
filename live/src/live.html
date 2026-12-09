@@ -1,4 +1,11 @@
 <section id="talk" class="talk" aria-label="Team se baat">
+  <div id="steps" class="steps" aria-label="Pehli baar: 3 steps">
+    <span class="steps-title">🚀 Pehli baar? 3 steps</span>
+    <button type="button" id="step1" class="step">1️⃣ Setup <span class="st"></span></button>
+    <button type="button" id="step2" class="step">2️⃣ 📷 Insta screenshots + 📊 Study <span class="st"></span></button>
+    <button type="button" id="step3" class="step">3️⃣ 🎬 Agli reel ki meeting <span class="st"></span></button>
+    <span id="folder" class="muted folder"></span>
+  </div>
   <details id="setup" class="setup">
     <summary>⚙️ Setup <span id="setup-sum" class="muted"></span></summary>
     <div class="setup-grid">
@@ -33,7 +40,10 @@
     <select id="mode" aria-label="Kya karna hai">
       <option value="meeting">🎬 Nayi meeting</option>
       <option value="chat">💬 Team se baat</option>
+      <option value="study">📊 Meri Insta Study</option>
     </select>
+    <button type="button" id="shots" class="round" title="Instagram Insights ke screenshots daalo" aria-label="Screenshots daalo">📷</button>
+    <input type="file" id="shots-input" accept="image/png,image/jpeg,image/webp" multiple hidden>
     <button type="button" id="mic" class="round" title="Bolo (mic)" aria-label="Mic">🎤</button>
     <input id="say-input" placeholder="Bolo ya likho… jaise: client ke changes pe skit" maxlength="2000">
     <button type="submit" id="send" class="send">Bhejo ➤</button>
