@@ -218,13 +218,22 @@
   }
 
   // ---------- data ----------
-  function apply(raw) {
+  function apply(raw, opts) {
     var res = C.normalizeMeeting(raw);
     var fresh = C.newLines(meeting, res.meeting);
     meeting = res.meeting;
     showWarn(res.errors.length ? "⚠️ meeting.js mein kuch gadbad: " + res.errors[0] : "");
-    if (fresh.length) dispatch({ type: "enqueue", lines: fresh });
+    if (fresh.length && opts && opts.silent) dispatch({ type: "hush", lines: fresh });
+    else if (fresh.length) dispatch({ type: "enqueue", lines: fresh });
     else render();
+  }
+  // The Boss is talking: stop the current line now and drop what was waiting (it stays in the notes).
+  function hush() {
+    token++;
+    if (currentAudio) try { currentAudio.pause(); } catch (e) {}
+    currentAudio = null;
+    if (window.speechSynthesis && window.speechSynthesis.cancel) window.speechSynthesis.cancel();
+    dispatch({ type: "hush" });
   }
   function showWarn(msg) {
     $("warn").textContent = msg;
@@ -335,6 +344,7 @@
     },
     stop: function () { stopped = true; },
     apply: apply,
+    hush: hush,
     start: start,
   };
 

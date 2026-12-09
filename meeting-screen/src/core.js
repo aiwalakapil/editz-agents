@@ -154,6 +154,13 @@
       case "start":
         s.started = true;
         return advance(s);
+      case "hush":
+        if (s.playing) s.played.add(s.playing.n);
+        s.queue.forEach(function (q) { s.played.add(q.n); });
+        (action.lines || []).forEach(function (l) { s.played.add(l.n); });
+        s.playing = null;
+        s.queue = [];
+        return s;
       case "ended":
       case "error":
         if (s.playing) s.played.add(s.playing.n);
