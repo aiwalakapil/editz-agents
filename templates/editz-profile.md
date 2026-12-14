@@ -1,19 +1,19 @@
 # Editz profile
-- Naam (sign-off):
+- Name (sign-off):
 - Instagram handle:
 - YouTube channel (optional):
 - Niche:
-- Viewer (kaun dekhta hai):
+- Viewer (who watches):
 - Language: Hinglish
 - Reel style: face / faceless + AI voice / skit
-- Keyword style: (jaise ek CAPS word: CLIENT, THUMB)
-- Pasand ke creators:
-- Mere last 5 reels ke views (optional):
-- Follow gate in DM automation: haan / nahi
+- Keyword style: (e.g. one CAPS word: CLIENT, THUMB)
+- Favourite creators:
+- My last 5 reels' views (optional):
+- Follow gate in DM automation: yes / no
 - DM tool: GrowDM
-- Skit cast (agar series hai): Boss = ..., Research = ..., ...
-- Voice cast (ElevenLabs, /voice-setup se): ...
+- Skit cast (if it's a series): Boss = ..., Research = ..., ...
+- Voice cast (ElevenLabs, from /voice-setup): ...
 - Meeting Screen: on
-- Insta study: (/study ke baad: insta-study.md)
-- Boss photo (optional, Meeting Screen ke liye):
-- Rules: sirf apne / licensed clips aur music · AI use ho toh bata do
+- Insta study: (after /study: insta-study.md)
+- Boss photo (optional, for the Meeting Screen):
+- Rules: only your own / licensed clips and music · say when AI is used

@@ -46,7 +46,8 @@ function createLiveServer(opts = {}) {
 
   let profile = "";
   try { profile = fs.readFileSync(path.join(cwd, "editz-profile.md"), "utf8"); } catch {}
-  const bossName = ((/Naam[^:\n]*:\s*(.+)/.exec(profile) || [])[1] || "Boss").trim();
+  // "Name (sign-off)" line; "Naam" is the field name in older (Hinglish) profiles.
+  const bossName = ((/(?:Name|Naam)[^:\n]*:\s*(.+)/.exec(profile) || [])[1] || "Boss").trim();
   const cast = castFor(profile);
   const state = new MeetingState({ boss: bossName });
 
@@ -100,8 +101,8 @@ function createLiveServer(opts = {}) {
     res.end(JSON.stringify(obj));
   }
   function guard(req, res, url, needToken) {
-    if (!sec.hostOk(req.headers.host, port) || !sec.originOk(req.headers.origin, port)) return json(res, 403, { error: "Sirf isi computer ka browser" }), false;
-    if (needToken && !sec.tokenOk(token, req.headers["x-editz-token"] || url.searchParams.get("k"))) return json(res, 403, { error: "token galat" }), false;
+    if (!sec.hostOk(req.headers.host, port) || !sec.originOk(req.headers.origin, port)) return json(res, 403, { error: "Only a browser on this computer" }), false;
+    if (needToken && !sec.tokenOk(token, req.headers["x-editz-token"] || url.searchParams.get("k"))) return json(res, 403, { error: "wrong token" }), false;
     return true;
   }
   function readJson(req) {
@@ -159,23 +160,23 @@ function createLiveServer(opts = {}) {
       changed();
     };
 
-    if (!claude.bin) return finish("Claude Code nahi mila. Pehle Claude Code install karo (README Step 2), phir dobara chalao.");
+    if (!claude.bin) return finish("Claude Code not found. Install Claude Code first (README Step 2), then run this again.");
     try {
       child = spawn(claude.bin, [...(claude.prefix || []), ...buildClaudeArgs({ text: full, sessionId })], { cwd, env, stdio: ["ignore", "pipe", "pipe"], windowsHide: true });
     } catch (e) {
-      return finish("Claude Code nahi mila (" + e.code + "). Install check karo: claude --version");
+      return finish("Claude Code not found (" + e.code + "). Check the install: claude --version");
     }
     const me = child;
     me.stdout.setEncoding("utf8");
     me.stdout.on("data", (d) => tracker.feedChunk(d).forEach(handle));
     me.stderr.on("data", (d) => { stderr = (stderr + d).slice(-4000); });
-    me.on("error", (e) => finish(e.code === "ENOENT" ? "Claude Code nahi mila. Pehle install karo (README Step 2) ya CLAUDE_BIN set karo." : "Claude start nahi hua: " + e.message));
+    me.on("error", (e) => finish(e.code === "ENOENT" ? "Claude Code not found. Install it first (README Step 2) or set CLAUDE_BIN." : "Claude did not start: " + e.message));
     me.on("close", (code) => {
       tracker.feedChunk("\n").forEach(handle);
       if (code && !stopped && !lastResult) {
         const last = stderr.trim().split(/\r?\n/).pop() || "";
-        if (/log ?in|login|auth/i.test(stderr)) return finish("Claude login nahi hai. Terminal mein `claude` likho → /login, phir dobara bolo.");
-        return finish("Claude ruk gaya (code " + code + "): " + last.slice(0, 200));
+        if (/log ?in|login|auth/i.test(stderr)) return finish("Claude is not logged in. In a terminal type `claude` → /login, then say it again.");
+        return finish("Claude stopped (code " + code + "): " + last.slice(0, 200));
       }
       finish();
     });
@@ -189,10 +190,10 @@ function createLiveServer(opts = {}) {
     const p = (async () => {
       const snap = state.snapshot();
       const line = snap.lines.find((l) => l.n === n);
-      if (!line) return { status: 404, error: "line nahi mili" };
+      if (!line) return { status: 404, error: "line not found" };
       const text = core.speakable(line.text);
       const cost = estimateCredits(text, model);
-      if (!budget.canSpend(cost)) return { status: 402, error: `ElevenLabs budget khatam: is session mein ${budget.left()} credits bache, is line ko ${cost} chahiye` };
+      if (!budget.canSpend(cost)) return { status: 402, error: `ElevenLabs budget used up: ${budget.left()} credits left in this session, this line needs ${cost}` };
       const voiceId = voiceIdFor(cast[line.agent]) || voiceIdFor("Liam");
       let r;
       try {
@@ -202,12 +203,12 @@ function createLiveServer(opts = {}) {
           body: JSON.stringify({ text, model_id: model }),
         });
       } catch (e) {
-        return { status: 502, error: "ElevenLabs tak nahi pahunch paaye (internet?)" };
+        return { status: 502, error: "Could not reach ElevenLabs (internet?)" };
       }
       if (!r.ok) {
         let why = "";
         try { const j = await r.json(); why = (j.detail && (j.detail.status || j.detail.message)) || ""; } catch {}
-        return { status: 502, error: `ElevenLabs ne mana kiya (${r.status}${why ? ": " + why : ""})` };
+        return { status: 502, error: `ElevenLabs refused (${r.status}${why ? ": " + why : ""})` };
       }
       const buf = Buffer.from(await r.arrayBuffer());
       budget.spend(cost);
@@ -244,8 +245,8 @@ function createLiveServer(opts = {}) {
         if (!guard(req, res, url, true)) return;
         const body = await readJson(req);
         const text = body && typeof body.text === "string" ? body.text.trim().slice(0, 4000) : "";
-        if (!text) return json(res, 400, { error: "Kuch bolo ya likho" });
-        if (busy) return json(res, 409, { error: "Team abhi kaam kar rahi hai. Ruko ya ⏹ Stop dabao." });
+        if (!text) return json(res, 400, { error: "Say or type something" });
+        if (busy) return json(res, 409, { error: "The team is still working. Wait, or press ⏹ Stop." });
         run(text, body.mode === "meeting" || body.mode === "study" ? body.mode : "chat");
         return json(res, 202, { ok: true });
       }
@@ -262,11 +263,11 @@ function createLiveServer(opts = {}) {
           req.on("end", () => resolve(true));
           req.on("error", () => resolve(false));
         });
-        if (!ok) return json(res, 413, { error: "Photo bahut badi hai (max 15 MB)" });
+        if (!ok) return json(res, 413, { error: "Photo is too big (max 15 MB)" });
         const buf = Buffer.concat(chunks);
         const isImg = (buf[0] === 0x89 && buf[1] === 0x50) || (buf[0] === 0xff && buf[1] === 0xd8) || (buf.slice(0, 4).toString() === "RIFF" && buf.slice(8, 12).toString() === "WEBP");
-        if (!isImg) return json(res, 400, { error: "Sirf photo (PNG / JPG / WEBP) daalo" });
-        if (setupStatus().shots >= 40) return json(res, 400, { error: "my-insta/ mein 40 photos ho gayi. Purani hata do." });
+        if (!isImg) return json(res, 400, { error: "Images only (PNG / JPG / WEBP)" });
+        if (setupStatus().shots >= 40) return json(res, 400, { error: "my-insta/ already has 40 photos. Remove some old ones." });
         fs.mkdirSync(shotsDir, { recursive: true });
         let name = stem + ext;
         for (let i = 2; fs.existsSync(path.join(shotsDir, name)); i++) name = stem + "-" + i + ext;
@@ -283,7 +284,7 @@ function createLiveServer(opts = {}) {
       if (route === "POST /api/voice") {
         if (!guard(req, res, url, true)) return;
         const body = (await readJson(req)) || {};
-        if (body.on && !keys.get()) return json(res, 400, { error: "no_key", message: "ElevenLabs key nahi hai. Upar ⚙️ Setup mein key daalo." });
+        if (body.on && !keys.get()) return json(res, 400, { error: "no_key", message: "No ElevenLabs key. Add a key in ⚙️ Setup." });
         voiceOn = !!body.on;
         broadcast({ type: "voice", ...voiceStatus() });
         return json(res, 200, voiceStatus());
@@ -298,7 +299,7 @@ function createLiveServer(opts = {}) {
           // free call: shows plan + credits, spends nothing
           r = await fetch(base + "/v1/user/subscription", { headers: { "xi-api-key": chk.key, accept: "application/json" } });
         } catch {
-          return json(res, 502, { error: "ElevenLabs tak nahi pahunch paaye (internet check karo). Key save nahi hui." });
+          return json(res, 502, { error: "Could not reach ElevenLabs (check your internet). The key was not saved." });
         }
         let data = null;
         try { data = await r.json(); } catch {}
@@ -321,13 +322,13 @@ function createLiveServer(opts = {}) {
       const t = /^GET \/api\/tts\/(\d+)\.mp3$/.exec(route);
       if (t) {
         if (!guard(req, res, url, true)) return;
-        if (!keys.get() || !voiceOn) return json(res, 409, { error: "ElevenLabs off hai" });
+        if (!keys.get() || !voiceOn) return json(res, 409, { error: "ElevenLabs is off" });
         const r = await tts(Number(t[1]));
         if (r.status !== 200) return json(res, r.status, { error: r.error });
         res.writeHead(200, { "content-type": "audio/mpeg", "content-length": r.buf.length, "cache-control": "no-store" });
         return res.end(r.buf);
       }
-      json(res, 404, { error: "nahi mila" });
+      json(res, 404, { error: "not found" });
     } catch (e) {
       json(res, 500, { error: "server error: " + e.message });
     }
@@ -365,12 +366,12 @@ async function main(argv) {
   for (let p = want; p < want + 10 && !live; p++) {
     try { live = await createLiveServer({ port: p, elevenlabs }); } catch (e) { if (e.code !== "EADDRINUSE") throw e; }
   }
-  if (!live) throw new Error("Port " + want + "–" + (want + 9) + " busy hain");
-  console.log("🟢 Editz Live chal raha hai: " + live.url);
-  console.log("   Folder: " + process.cwd() + "  (reels yahin banengi)");
+  if (!live) throw new Error("Port " + want + "–" + (want + 9) + " are busy");
+  console.log("🟢 Editz Live is running: " + live.url);
+  console.log("   Folder: " + process.cwd() + "  (reels are made here)");
   const k = new KeyStore({ file: path.join(os.homedir(), ".claude", "editz", "elevenlabs.key"), envKey: elevenlabs.key }).status();
-  console.log("   ElevenLabs: " + (k.available ? "key mili ✅ (app mein on karo, limit " + elevenlabs.budget + " credits)" : "key nahi: free browser voice chalegi (key app ke ⚙️ Setup mein daal sakte ho)"));
-  console.log("   Band karna: Ctrl + C");
+  console.log("   ElevenLabs: " + (k.available ? "key found ✅ (turn it on in the app, limit " + elevenlabs.budget + " credits)" : "no key: the free browser voice will be used (you can add a key in the app's ⚙️ Setup)"));
+  console.log("   To stop: Ctrl + C");
   if (!argv.includes("--no-open")) openBrowser(live.url);
 }
 

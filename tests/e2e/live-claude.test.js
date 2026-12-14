@@ -14,12 +14,12 @@ const ON = process.env.EDITZ_E2E === "1";
 
 test("real Claude: an agent works, reports a meeting line, and a follow-up resumes the session", { skip: !ON && "set EDITZ_E2E=1", timeout: 15 * 60 * 1000 }, async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "editz-live-e2e-"));
-  fs.writeFileSync(path.join(dir, "editz-profile.md"), "# Editz profile\n- Naam (sign-off): Kapil\n- Niche: phone + AI video editing tips\n- Language: Hinglish\n");
+  fs.writeFileSync(path.join(dir, "editz-profile.md"), "# Editz profile\n- Name (sign-off): Kapil\n- Niche: phone + AI video editing tips\n- Language: Hinglish\n");
   const live = await createLiveServer({ port: 0, cwd: dir, open: false });
   const s = sse(live.port, live.token);
   try {
     await s.waitFor((e) => e.type === "hello");
-    const ask = "research-agent ko quick mode mein bulao: 'client raat 11 baje changes bhejta hai' reel ke liye 3 hook options. Koi file mat banao, research-agent ko bhi bolo file save na kare. Uski meeting line 📢 format mein print karo. Koi sawaal mat poochna.";
+    const ask = "Call the research-agent in quick mode: 3 hook options for a reel about 'the client sends changes at 11 PM'. Don't make any file, and tell the research-agent not to save a file either. Print its meeting line in the 📢 format. Don't ask any questions.";
     assert.equal((await request(live.port, "POST", "/api/say", { body: { text: ask, mode: "chat" }, token: live.token })).status, 202);
     await s.waitFor((e) => e.type === "busy" && e.busy === false, 10 * 60 * 1000);
     const err = s.events.find((e) => e.type === "error");
@@ -34,7 +34,7 @@ test("real Claude: an agent works, reports a meeting line, and a follow-up resum
     assert.equal(r1.ok, true);
 
     const before = s.events.length;
-    assert.equal((await request(live.port, "POST", "/api/say", { body: { text: "Ek line mein bolo: pehle kaunsa hook pick kiya tha? Koi agent mat bulao.", mode: "chat" }, token: live.token })).status, 202);
+    assert.equal((await request(live.port, "POST", "/api/say", { body: { text: "In one line: which hook did you pick earlier? Don't call any agent.", mode: "chat" }, token: live.token })).status, 202);
     await s.waitFor((e) => s.events.indexOf(e) >= before && e.type === "busy" && e.busy === false, 5 * 60 * 1000);
     const chat = s.events.slice(before).filter((e) => e.type === "chat" && e.who === "lead").map((e) => e.text).join(" ");
     assert.ok(chat.length > 0, "Team Lead answered");

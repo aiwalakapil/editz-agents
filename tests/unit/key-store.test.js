@@ -71,7 +71,7 @@ test("readSubscription: credits left, missing User:Read permission, wrong key, o
   assert.match(noPerm.note, /User: Read/);
   const bad = readSubscription(401, { detail: { status: "invalid_api_key" } });
   assert.equal(bad.ok, false);
-  assert.match(bad.error, /galat/);
+  assert.match(bad.error, /wrong key/i);
   const busy = readSubscription(500, null);
   assert.equal(busy.ok, false);
   assert.match(busy.error, /500/);

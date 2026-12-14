@@ -12,7 +12,7 @@ const LEAD_PROMPT = [
 
 function buildClaudeArgs({ text, sessionId } = {}) {
   const t = typeof text === "string" ? text.trim() : "";
-  if (!t) throw new Error("text khali hai");
+  if (!t) throw new Error("text is empty");
   const args = ["-p", t, "--output-format", "stream-json", "--verbose", "--permission-mode", "acceptEdits", "--append-system-prompt", LEAD_PROMPT];
   if (sessionId) args.push("--resume", sessionId);
   args.push("--allowedTools", ...ALLOWED_TOOLS);

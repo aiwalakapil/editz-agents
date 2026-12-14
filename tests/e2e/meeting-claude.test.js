@@ -12,14 +12,14 @@ const { findClaude } = require("../helpers/claude.js");
 
 const ON = process.env.EDITZ_E2E === "1";
 const PROFILE = `# Editz profile
-- Naam (sign-off): Kapil
+- Name (sign-off): Kapil
 - Instagram handle: @editz.by.kapil
 - Niche: phone + AI video editing tips
-- Viewer: beginner editors aur creators
+- Viewer: beginner editors and creators
 - Language: Hinglish
 - Reel style: skit (AI team)
-- Keyword style: ek CAPS word
-- Follow gate in DM automation: haan
+- Keyword style: one CAPS word
+- Follow gate in DM automation: yes
 - DM tool: GrowDM
 - Meeting Screen: on
 `;
@@ -30,7 +30,7 @@ test("real /meeting writes a live meeting.js and a working Meeting Screen", { sk
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "editz-e2e-"));
   fs.writeFileSync(path.join(dir, "editz-profile.md"), PROFILE);
 
-  const prompt = "/meeting client raat 11 baje changes bhejta hai, us pe 30 second ki skit. Free gift: client message templates PDF. Koi sawaal mat poochna, baaki khud decide karo.";
+  const prompt = "/meeting the client sends changes at 11 PM, make a 30 second skit about it. Free gift: client message templates PDF. Don't ask any questions, decide the rest yourself.";
   const args = ["-p", prompt, "--output-format", "stream-json", "--verbose", "--permission-mode", "acceptEdits", "--allowedTools", "Bash(cp:*)", "Bash(mkdir:*)", "Write", "Edit", "Read", "Glob"];
   const child = spawn(bin, args, { cwd: dir, stdio: ["ignore", "pipe", "pipe"], env: { ...process.env } });
   let out = "";

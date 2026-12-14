@@ -25,15 +25,15 @@
   function setBusy(b) {
     busy = b;
     $("send").disabled = false;
-    $("send").textContent = b ? "⏳ Line mein daalo" : "Bhejo ➤";
+    $("send").textContent = b ? "⏳ Add to queue" : "Send ➤";
     $("stop").hidden = !b;
-    if (!b && queued) { var q = queued; queued = null; addMsg("note", "📨 Line wala sawaal bhej diya"); send(q); }
+    if (!b && queued) { var q = queued; queued = null; addMsg("note", "📨 Sent the queued question"); send(q); }
   }
   function renderVoice() {
     var t = $("voice-toggle");
     t.classList.toggle("on", voice.on);
-    t.textContent = voice.on ? "🎙️ ElevenLabs awaaz ON" : "🔈 Free browser voice";
-    $("voice-left").textContent = voice.on ? "Credits (is session): " + voice.left + " / " + voice.limit : "";
+    t.textContent = voice.on ? "🎙️ ElevenLabs voice ON" : "🔈 Free browser voice";
+    $("voice-left").textContent = voice.on ? "Credits (this session): " + voice.left + " / " + voice.limit : "";
     renderSetup();
   }
 
@@ -45,24 +45,24 @@
   }
   function accountText() {
     var a = voice.account;
-    var bits = ["✅ Key judi hai"];
-    if (voice.source === "env") bits = ["✅ Key mili (terminal / computer settings se)"];
-    if (voice.source === "file") bits = ["✅ Key mili (is computer pe saved)"];
+    var bits = ["✅ Key connected"];
+    if (voice.source === "env") bits = ["✅ Key found (from the terminal / computer settings)"];
+    if (voice.source === "file") bits = ["✅ Key found (saved on this computer)"];
     if (a && a.tier) bits.push(a.tier + " plan");
-    if (a && typeof a.left === "number") bits.push(a.left + " credits bache");
-    return bits.join(" · ") + ". Ab neeche 🔈 dabao → awaaz ON.";
+    if (a && typeof a.left === "number") bits.push(a.left + " credits left");
+    return bits.join(" · ") + ". Now press 🔈 below → voice ON.";
   }
   function renderSetup() {
     $("claude-status").textContent = setup.claude
-      ? "✅ Claude Code mil gaya. Login nahi hai toh neeche wala button."
-      : "❌ Claude Code nahi mila. Pehle install karo, phir terminal band karke Live dobara chalao.";
+      ? "✅ Claude Code found. Not logged in? Use the button below."
+      : "❌ Claude Code not found. Install it first, then close the terminal and start Live again.";
     $("claude-status").className = setup.claude ? "ok" : "bad";
     $("claude-code-link").hidden = !!setup.claude;
     $("setup-sum").textContent = "Claude " + (setup.claude ? "✅" : "❌") + " · ElevenLabs " + (voice.available ? "✅" : "➖ (free voice)");
     $("key-forget").hidden = !voice.available || voice.source === "env";
     $("key-remember").checked = !!voice.saved;
     if (voice.available) keyMsg(accountText(), "ok");
-    else if ($("key-status").className !== "bad") keyMsg("Key nahi hai: free browser voice chalegi. ElevenLabs ki awaaz chahiye toh key daalo.");
+    else if ($("key-status").className !== "bad") keyMsg("No key: the free browser voice will be used. Add a key if you want the ElevenLabs voice.");
     if (!setup.claude) $("setup").open = true;
     renderSteps();
   }
@@ -76,7 +76,7 @@
       b.querySelector(".st").textContent = text;
     };
     mark("step1", s1, true, s1 ? "✅" : "❌ Claude");
-    mark("step2", s2, s1, s2 ? "✅ " + setup.study : setup.shots ? "📷 " + setup.shots + " · ab Study" : "⬜");
+    mark("step2", s2, s1, s2 ? "✅ " + setup.study : setup.shots ? "📷 " + setup.shots + " · now Study" : "⬜");
     mark("step3", s3, s1 && s2, s3 ? "✅" : "⬜");
     $("folder").textContent = setup.folder ? "📁 Files: " + setup.folder : "";
   }
@@ -87,17 +87,17 @@
     if (!files.length) return;
     showError("");
     var done = 0, saved = 0;
-    addMsg("note", "📷 " + files.length + " screenshot upload ho rahe hain…");
+    addMsg("note", "📷 " + files.length + " screenshot(s) uploading…");
     files.forEach(function (f) {
       fetch("/api/upload?name=" + encodeURIComponent(f.name), { method: "POST", headers: { "x-editz-token": TOKEN, "content-type": "application/octet-stream" }, body: f })
         .then(function (r) { return r.json().then(function (j) { return { status: r.status, json: j }; }); })
-        .then(function (r) { if (r.status === 200) saved++; else showError(f.name + ": " + (r.json.error || r.status)); }, function () { showError("Upload nahi hua: " + f.name); })
+        .then(function (r) { if (r.status === 200) saved++; else showError(f.name + ": " + (r.json.error || r.status)); }, function () { showError("Upload failed: " + f.name); })
         .then(function () {
           if (++done < files.length) return;
           if (saved) {
-            addMsg("note", "✅ " + saved + " screenshot save: my-insta/ · Ab 📊 Study: handle aur niche bolo/likho, phir Bhejo");
+            addMsg("note", "✅ " + saved + " screenshot(s) saved: my-insta/ · Now 📊 Study: say/type your handle and niche, then Send");
             $("mode").value = "study";
-            if (!$("say-input").value) $("say-input").placeholder = "Jaise: @mera.handle, video editing tips · study karo";
+            if (!$("say-input").value) $("say-input").placeholder = "e.g. @my.handle, video editing tips · study it";
             $("say-input").focus();
           }
           $("shots-input").value = "";
@@ -108,9 +108,9 @@
     var input = $("el-key");
     var key = input.value.trim();
     input.value = ""; // the key never stays on the page
-    if (!key) { keyMsg("Pehle key paste karo.", "bad"); input.focus(); return; }
+    if (!key) { keyMsg("Paste the key first.", "bad"); input.focus(); return; }
     $("key-save").disabled = true;
-    keyMsg("Key test ho rahi hai (0 credit)…");
+    keyMsg("Testing the key (0 credits)…");
     post("/api/key", { key: key, remember: $("key-remember").checked }).then(function (r) {
       $("key-save").disabled = false;
       if (r.status === 200) {
@@ -118,10 +118,10 @@
         renderVoice();
         if (r.json.note) keyMsg(accountText() + " " + r.json.note, "ok");
         showError("");
-      } else keyMsg("❌ " + ((r.json && r.json.error) || "Key save nahi hui (" + r.status + ")"), "bad");
+      } else keyMsg("❌ " + ((r.json && r.json.error) || "Key not saved (" + r.status + ")"), "bad");
     }, function () {
       $("key-save").disabled = false;
-      keyMsg("❌ Server se connection toot gaya. Terminal mein Live dobara chalao.", "bad");
+      keyMsg("❌ Lost the connection to the server. Start Live again in the terminal.", "bad");
     });
   }
   function openKeyBox(msg) {
@@ -153,7 +153,7 @@
     if (busy) {
       queued = queued ? queued + " | " + text : text;
       $("say-input").value = "";
-      addMsg("note", "⏳ Team abhi kaam kar rahi hai. Ye sawaal line mein hai, kaam khatam hote hi apne aap jayega: " + text);
+      addMsg("note", "⏳ The team is still working. This question is queued and goes out as soon as they finish: " + text);
       return;
     }
     showError("");
@@ -164,8 +164,8 @@
         if (mode === "meeting") madeMeeting = true;
         if (mode === "meeting" || mode === "study") $("mode").value = "chat"; // next message continues with the same team
         renderSteps();
-      } else showError(r.json.error || "Bhej nahi paaye (" + r.status + ")");
-    }, function () { showError("Server se connection toot gaya. Terminal mein Live dobara chalao."); });
+      } else showError(r.json.error || "Could not send (" + r.status + ")");
+    }, function () { showError("Lost the connection to the server. Start Live again in the terminal."); });
   }
 
   // ---------- events from the server ----------
@@ -186,12 +186,12 @@
     else if (ev.type === "setup") { setup = ev; renderSteps(); }
     else if (ev.type === "voice") { voice = ev; renderVoice(); }
     else if (ev.type === "error") showError(ev.message);
-    else if (ev.type === "stopped") addMsg("note", "⏹ Rok diya");
+    else if (ev.type === "stopped") addMsg("note", "⏹ Stopped");
     else if (ev.type === "result") {
-      if (ev.denied && ev.denied.length) addMsg("note", "Ye kaam permission ki wajah se skip hua: " + ev.denied.join(", ") + " (terminal wale Claude mein karo)");
+      if (ev.denied && ev.denied.length) addMsg("note", "Skipped because of permissions: " + ev.denied.join(", ") + " (do this in Claude in the terminal)");
     }
   };
-  es.onerror = function () { if (es.readyState === 2) showError("Server band ho gaya. Terminal mein Live dobara chalao."); };
+  es.onerror = function () { if (es.readyState === 2) showError("The server stopped. Start Live again in the terminal."); };
 
   // ---------- controls ----------
   $("say-form").addEventListener("submit", function (e) { e.preventDefault(); send($("say-input").value); });
@@ -202,12 +202,12 @@
   $("step2").onclick = function () {
     if (!setup.shots) return pickShots();
     $("mode").value = "study";
-    $("say-input").placeholder = "Jaise: @mera.handle, video editing tips · study karo";
+    $("say-input").placeholder = "e.g. @my.handle, video editing tips · study it";
     $("say-input").focus();
   };
   $("step3").onclick = function () {
     $("mode").value = "meeting";
-    $("say-input").placeholder = "Agli reel ka idea bolo… ya likho: tum idea do";
+    $("say-input").placeholder = "Say the next reel idea… or type: you give me an idea";
     $("say-input").focus();
   };
   $("voice-toggle").onclick = function () {
@@ -215,16 +215,16 @@
     var turnOn = !voice.on;
     if (turnOn) {
       if (!voice.available) {
-        openKeyBox("ElevenLabs key nahi hai. Yahan key daalo (test free hai). Tab tak free browser voice chalegi.");
+        openKeyBox("No ElevenLabs key. Add a key here (the test is free). Until then the free browser voice is used.");
         return;
       }
-      var ok = window.confirm("ElevenLabs awaaz ON karoon?\n\nHar line ~15–40 credits (" + voice.model + ").\nIs session ki limit: " + voice.limit + " credits, bache: " + voice.left + ".\nLimit khatam → free browser voice.");
+      var ok = window.confirm("Turn the ElevenLabs voice ON?\n\nEach line ~15–40 credits (" + voice.model + ").\nThis session's limit: " + voice.limit + " credits, left: " + voice.left + ".\nWhen the limit runs out → free browser voice.");
       if (!ok) return;
     }
     post("/api/voice", { on: turnOn }).then(function (r) {
       if (r.status === 200) { voice = r.json; renderVoice(); showError(""); }
       else if (r.json && r.json.error === "no_key") openKeyBox(r.json.message);
-      else showError((r.json && (r.json.message || r.json.error)) || "Voice change nahi hua");
+      else showError((r.json && (r.json.message || r.json.error)) || "Could not change the voice");
     });
   };
   $("key-save").onclick = saveKey;
@@ -232,7 +232,7 @@
   $("key-forget").onclick = function () {
     fetch("/api/key", { method: "DELETE", headers: { "x-editz-token": TOKEN } })
       .then(function (r) { return r.json(); })
-      .then(function (j) { voice = j; renderVoice(); keyMsg("🗑️ Key hata di. Ab free browser voice chalegi."); });
+      .then(function (j) { voice = j; renderVoice(); keyMsg("🗑️ Key removed. The free browser voice will be used now."); });
   };
 
   // ---------- mic (Chrome / Edge / Safari). Mac Dictation (Fn Fn) also types into the box. ----------
@@ -240,7 +240,7 @@
   var rec = null;
   var listening = false;
   if (!SR) {
-    $("mic").title = "Is browser mein mic nahi chalta. Chrome use karo, ya Mac pe Fn do baar (Dictation) / Windows pe Win + H";
+    $("mic").title = "The mic doesn't work in this browser. Use Chrome, or on Mac press Fn twice (Dictation) / on Windows press Win + H";
     $("mic").onclick = function () { showError($("mic").title); $("say-input").focus(); };
   } else {
     $("mic").onclick = function () {
@@ -248,13 +248,13 @@
       M.hush(); // Boss is about to talk: the team goes quiet
       if (listening) { rec.stop(); return; }
       rec = new SR();
-      rec.lang = "hi-IN";
+      rec.lang = "hi-IN"; // the Boss speaks Hinglish
       rec.interimResults = true;
       rec.continuous = false;
       rec.onstart = function () { listening = true; $("mic").classList.add("listening"); showError(""); };
       rec.onend = function () { listening = false; $("mic").classList.remove("listening"); };
       rec.onerror = function (e) {
-        if (e.error === "not-allowed" || e.error === "service-not-allowed") showError("Mic ki permission nahi mili. Browser ke address bar mein 🔒/🎤 pe click karke Allow karo.");
+        if (e.error === "not-allowed" || e.error === "service-not-allowed") showError("No mic permission. Click 🔒/🎤 in the browser's address bar and choose Allow.");
         else if (e.error !== "no-speech" && e.error !== "aborted") showError("Mic error: " + e.error);
       };
       rec.onresult = function (e) {

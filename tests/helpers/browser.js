@@ -18,7 +18,7 @@ function findChrome() {
     "/usr/bin/chromium",
   ].filter(Boolean);
   const hit = c.find((p) => fs.existsSync(p));
-  if (!hit) throw new Error("Chrome nahi mila. CHROME_PATH set karo.");
+  if (!hit) throw new Error("Chrome not found. Set CHROME_PATH.");
   return hit;
 }
 

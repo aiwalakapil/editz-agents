@@ -23,7 +23,7 @@ test("agentIdFrom understands file names, display names and short ids", () => {
   assert.equal(core.agentIdFrom(undefined), null);
 });
 
-test("normalizeMeeting: empty / wrong input gives a safe default + a Hinglish error", () => {
+test("normalizeMeeting: empty / wrong input gives a safe default + an error message", () => {
   for (const bad of [null, undefined, 42, "x", []]) {
     const { meeting, errors } = core.normalizeMeeting(bad);
     assert.equal(meeting.status, "running");
@@ -44,7 +44,7 @@ test("normalizeMeeting: keeps good data, sorts lines, fills missing n", () => {
       { n: 1, agent: "research-agent", text: "Boss, research done.", audio: "meeting-audio/01-research.mp3" },
       { agent: "DM Agent", text: "Boss, DM flow ready." },
     ],
-    result: { hook: "Raat 11 baje…", keyword: "CLIENT", next: "Voice banao" },
+    result: { hook: "11 PM…", keyword: "CLIENT", next: "Make the voice" },
   });
   assert.deepEqual(errors, []);
   assert.equal(meeting.title, "AI Team · client");
@@ -129,7 +129,7 @@ test("player: reducer does not mutate the old state", () => {
 });
 
 test("speakable strips markdown, emojis and links for the free browser voice", () => {
-  assert.equal(core.speakable("📢 **Boss**, `script` ready hai! 🎬 https://x.com/a"), "Boss, script ready hai!");
+  assert.equal(core.speakable("📢 **Boss**, `script` is ready! 🎬 https://x.com/a"), "Boss, script is ready!");
   assert.equal(core.speakable("  a   b  "), "a b");
   assert.equal(core.speakable(null), "");
 });

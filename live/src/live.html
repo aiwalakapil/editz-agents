@@ -1,9 +1,9 @@
-<section id="talk" class="talk" aria-label="Team se baat">
-  <div id="steps" class="steps" aria-label="Pehli baar: 3 steps">
-    <span class="steps-title">🚀 Pehli baar? 3 steps</span>
+<section id="talk" class="talk" aria-label="Talk to the team">
+  <div id="steps" class="steps" aria-label="First time: 3 steps">
+    <span class="steps-title">🚀 First time? 3 steps</span>
     <button type="button" id="step1" class="step">1️⃣ Setup <span class="st"></span></button>
     <button type="button" id="step2" class="step">2️⃣ 📷 Insta screenshots + 📊 Study <span class="st"></span></button>
-    <button type="button" id="step3" class="step">3️⃣ 🎬 Agli reel ki meeting <span class="st"></span></button>
+    <button type="button" id="step3" class="step">3️⃣ 🎬 Next reel meeting <span class="st"></span></button>
     <span id="folder" class="muted folder"></span>
   </div>
   <details id="setup" class="setup">
@@ -11,46 +11,46 @@
     <div class="setup-grid">
       <div class="setup-card">
         <b>1. Claude</b>
-        <p id="claude-status" class="muted">Check ho raha hai…</p>
+        <p id="claude-status" class="muted">Checking…</p>
         <div class="row">
-          <a id="claude-link" class="chip link" href="https://claude.ai/" target="_blank" rel="noopener noreferrer">🔗 Claude kholo (login / plan)</a>
+          <a id="claude-link" class="chip link" href="https://claude.ai/" target="_blank" rel="noopener noreferrer">🔗 Open Claude (login / plan)</a>
           <a id="claude-code-link" class="chip link" href="https://code.claude.com/docs/en/setup" target="_blank" rel="noopener noreferrer">⬇️ Claude Code install guide</a>
         </div>
-        <p class="hint muted">Pehli baar: terminal mein <code>claude</code> likho → <code>/login</code>. Phir yahan wapas aao.</p>
+        <p class="hint muted">First time: in a terminal type <code>claude</code> → <code>/login</code>. Then come back here.</p>
       </div>
       <div class="setup-card">
-        <b>2. ElevenLabs awaaz <span class="muted">(optional)</span></b>
-        <p id="key-status" class="muted">Key nahi hai: free browser voice chalegi.</p>
+        <b>2. ElevenLabs voice <span class="muted">(optional)</span></b>
+        <p id="key-status" class="muted">No key: the free browser voice will be used.</p>
         <div class="row">
-          <input id="el-key" type="password" autocomplete="off" spellcheck="false" placeholder="ElevenLabs API key paste karo" aria-label="ElevenLabs API key" maxlength="200">
+          <input id="el-key" type="password" autocomplete="off" spellcheck="false" placeholder="Paste your ElevenLabs API key" aria-label="ElevenLabs API key" maxlength="200">
           <button type="button" id="key-save" class="chip on">✅ Save + test</button>
         </div>
         <div class="row">
-          <label><input type="checkbox" id="key-remember"> Is computer pe yaad rakho</label>
-          <button type="button" id="key-forget" class="chip" hidden>🗑️ Key hatao</button>
-          <a class="chip link" href="https://elevenlabs.io/app/developers/api-keys" target="_blank" rel="noopener noreferrer">🔑 Key kahan milegi?</a>
+          <label><input type="checkbox" id="key-remember"> Remember on this computer</label>
+          <button type="button" id="key-forget" class="chip" hidden>🗑️ Remove key</button>
+          <a class="chip link" href="https://elevenlabs.io/app/developers/api-keys" target="_blank" rel="noopener noreferrer">🔑 Where do I get a key?</a>
         </div>
-        <p class="hint muted">Key sirf is computer ke server pe rehti hai, page pe wapas nahi aati. Test mein 0 credit lagta hai.</p>
+        <p class="hint muted">The key stays only on this computer's server and is never sent back to the page. The test costs 0 credits.</p>
       </div>
     </div>
   </details>
   <div id="chat" class="chat" aria-live="polite"></div>
   <p id="live-error" class="live-error" hidden></p>
   <form id="say-form" class="say" autocomplete="off">
-    <select id="mode" aria-label="Kya karna hai">
-      <option value="meeting">🎬 Nayi meeting</option>
-      <option value="chat">💬 Team se baat</option>
-      <option value="study">📊 Meri Insta Study</option>
+    <select id="mode" aria-label="What to do">
+      <option value="meeting">🎬 New meeting</option>
+      <option value="chat">💬 Talk to the team</option>
+      <option value="study">📊 My Insta Study</option>
     </select>
-    <button type="button" id="shots" class="round" title="Instagram Insights ke screenshots daalo" aria-label="Screenshots daalo">📷</button>
+    <button type="button" id="shots" class="round" title="Add Instagram Insights screenshots" aria-label="Add screenshots">📷</button>
     <input type="file" id="shots-input" accept="image/png,image/jpeg,image/webp" multiple hidden>
-    <button type="button" id="mic" class="round" title="Bolo (mic)" aria-label="Mic">🎤</button>
-    <input id="say-input" placeholder="Bolo ya likho… jaise: client ke changes pe skit" maxlength="2000">
-    <button type="submit" id="send" class="send">Bhejo ➤</button>
+    <button type="button" id="mic" class="round" title="Speak (mic)" aria-label="Mic">🎤</button>
+    <input id="say-input" placeholder="Speak or type… e.g. a skit about client changes" maxlength="2000">
+    <button type="submit" id="send" class="send">Send ➤</button>
     <button type="button" id="stop" class="round stop" title="Stop" aria-label="Stop" hidden>⏹</button>
   </form>
   <div class="opts">
-    <label><input type="checkbox" id="auto-send" checked> Bolna khatam → apne aap bhejo</label>
+    <label><input type="checkbox" id="auto-send" checked> Send automatically when I stop speaking</label>
     <button type="button" id="voice-toggle" class="chip">🔈 Free browser voice</button>
     <span id="voice-left" class="muted"></span>
   </div>

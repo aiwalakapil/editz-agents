@@ -5,9 +5,9 @@ const path = require("node:path");
 
 function keyLooksOk(k) {
   const key = typeof k === "string" ? k.trim() : "";
-  if (!key) return { ok: false, error: "Key khali hai. ElevenLabs ki API key paste karo." };
+  if (!key) return { ok: false, error: "The key is empty. Paste your ElevenLabs API key." };
   if (key.length < 20 || key.length > 200 || !/^[A-Za-z0-9_-]+$/.test(key))
-    return { ok: false, error: "Ye ElevenLabs key jaisi nahi dikhti (sk_… se shuru, beech mein space nahi). Poori key dobara copy karo." };
+    return { ok: false, error: "This doesn't look like an ElevenLabs key (starts with sk_…, no spaces inside). Copy the whole key again." };
   return { ok: true, key };
 }
 
@@ -19,9 +19,9 @@ function readSubscription(status, body) {
     return { ok: true, tier: body.tier || null, left: Number.isFinite(left) ? left : null };
   }
   if (status === 401 && detail.status === "missing_permissions")
-    return { ok: true, tier: null, left: null, note: "Key chal gayi, par credits nahi dikh rahe (key mein 'User: Read' permission nahi). Awaaz phir bhi ban sakti hai." };
-  if (status === 401) return { ok: false, error: "Key galat hai ya delete ho chuki hai. elevenlabs.io → API Keys se nayi key copy karo." };
-  return { ok: false, error: "ElevenLabs ne abhi mana kiya (" + status + "). Thodi der baad try karo." };
+    return { ok: true, tier: null, left: null, note: "The key works, but credits can't be shown (the key has no 'User: Read' permission). Voices can still be made." };
+  if (status === 401) return { ok: false, error: "Wrong key, or it was deleted. Copy a new key from elevenlabs.io → API Keys." };
+  return { ok: false, error: "ElevenLabs refused right now (" + status + "). Try again in a little while." };
 }
 
 class KeyStore {

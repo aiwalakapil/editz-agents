@@ -41,12 +41,12 @@ async function open(live, { mic } = {}) {
 const played = (page) => page.evaluate(() => window.EditzMeeting.debug().player.played.length);
 
 test("type an idea → team works on screen, every report is spoken in order, result card at the end", async () => {
-  const live = await startLive({ profile: "- Naam (sign-off): Kapil\n" });
+  const live = await startLive({ profile: "- Name (sign-off): Kapil\n" });
   const { page, errors } = await open(live);
   try {
-    await page.type("#say-input", "client ke changes pe skit");
+    await page.type("#say-input", "a skit about client changes");
     await page.keyboard.press("Enter");
-    await page.waitForFunction(() => [...document.querySelectorAll(".msg.boss")].some((m) => /client ke changes/.test(m.textContent)));
+    await page.waitForFunction(() => [...document.querySelectorAll(".msg.boss")].some((m) => /client changes/.test(m.textContent)));
     await page.waitForSelector('.tile[data-agent="research"].working, .tile[data-agent="research"].speaking, .tile[data-agent="research"].reported');
     await page.waitForSelector("#result:not([hidden])", { timeout: 15000 });
     await page.waitForFunction(() => window.EditzMeeting.debug().player.played.length === 5, { timeout: 15000 });
@@ -57,21 +57,21 @@ test("type an idea → team works on screen, every report is spoken in order, re
     assert.equal(await page.$eval('.tile[data-agent="boss"] .name', (e) => e.textContent), "Kapil");
     assert.equal(await page.$eval("#mode", (e) => e.value), "chat", "next message continues with the same team");
     await page.waitForFunction(() => !document.getElementById("send").disabled);
-    assert.ok(live.argsLog()[0].includes("/meeting client ke changes pe skit"));
+    assert.ok(live.argsLog()[0].includes("/meeting a skit about client changes"));
     assert.deepEqual(errors, []);
   } finally { await page.close(); await live.close(); }
 });
 
 test("mic: speaking fills the box and sends it automatically", async () => {
   const live = await startLive();
-  const { page, errors } = await open(live, { mic: "hook aur chhota karo" });
+  const { page, errors } = await open(live, { mic: "make the hook even shorter" });
   try {
     await page.select("#mode", "chat");
     await page.click("#mic");
-    await page.waitForFunction(() => [...document.querySelectorAll(".msg.boss")].some((m) => /hook aur chhota/.test(m.textContent)));
+    await page.waitForFunction(() => [...document.querySelectorAll(".msg.boss")].some((m) => /hook even shorter/.test(m.textContent)));
     await page.waitForFunction(() => window.EditzMeeting.debug().player.played.length === 1, { timeout: 8000 });
     const args = live.argsLog()[0];
-    assert.equal(args[args.indexOf("-p") + 1], "hook aur chhota karo");
+    assert.equal(args[args.indexOf("-p") + 1], "make the hook even shorter");
     assert.ok(await page.evaluate(() => [...document.querySelectorAll(".msg.note")].some((m) => /Bash/.test(m.textContent))), "denied tool is explained");
     assert.deepEqual(errors, []);
   } finally { await page.close(); await live.close(); }
@@ -113,11 +113,11 @@ test("no ElevenLabs key: toggle opens Setup at the key box, free voice keeps wor
     await page.click("#voice-toggle");
     await page.waitForFunction(() => document.getElementById("setup").open);
     assert.equal(await page.evaluate(() => document.activeElement.id), "el-key");
-    assert.match(await page.$eval("#key-status", (e) => e.textContent), /key daalo|nahi/i);
+    assert.match(await page.$eval("#key-status", (e) => e.textContent), /add a key|no key/i);
     assert.match(await page.$eval("#voice-toggle", (e) => e.textContent), /Free/);
     assert.equal(page.__dialogs.length, 0);
     await new Promise((r) => setTimeout(r, 300));
-    assert.doesNotMatch(await page.$eval("#caption-text", (e) => e.textContent), /khatam/, "nothing happened yet, so no 'Meeting khatam' caption");
+    assert.doesNotMatch(await page.$eval("#caption-text", (e) => e.textContent), /Meeting over/, "nothing happened yet, so no 'Meeting over' caption");
   } finally { await page.close(); await live.close(); }
 });
 
@@ -130,16 +130,16 @@ test("Setup: Claude button opens Claude in a new tab; missing Claude Code opens 
     assert.equal(a.target, "_blank");
     assert.match(a.rel, /noopener/);
     assert.match(a.text, /Claude/);
-    assert.match(await page.$eval("#claude-status", (e) => e.textContent), /mil gaya|✅/);
+    assert.match(await page.$eval("#claude-status", (e) => e.textContent), /found|✅/);
     assert.match(await page.$eval("#setup-sum", (e) => e.textContent), /Claude ✅/);
     assert.deepEqual(errors, []);
   } finally { await page.close(); await live.close(); }
 
-  const missing = await startLive({ claude: { bin: "C:/nahi/hai/claude.exe", prefix: [] } });
+  const missing = await startLive({ claude: { bin: "C:/does-not/exist/claude.exe", prefix: [] } });
   const m = await open(missing);
   try {
     await m.page.waitForFunction(() => document.getElementById("setup").open);
-    assert.match(await m.page.$eval("#claude-status", (e) => e.textContent), /nahi mila/);
+    assert.match(await m.page.$eval("#claude-status", (e) => e.textContent), /not found/);
     const href = await m.page.$eval("#claude-code-link", (e) => e.href);
     assert.equal(href, "https://code.claude.com/docs/en/setup");
     assert.match(await m.page.$eval("#setup-sum", (e) => e.textContent), /Claude ❌/);
@@ -156,7 +156,7 @@ test("Setup key box: paste key → tested for free → voice can be turned on; w
     await page.click("#setup summary");
     await page.type("#el-key", "sk_wrong_key_00000000000000");
     await page.click("#key-save");
-    await page.waitForFunction(() => /galat/.test(document.getElementById("key-status").textContent));
+    await page.waitForFunction(() => /wrong key/i.test(document.getElementById("key-status").textContent));
     assert.equal(await page.$eval("#el-key", (e) => e.value), "", "box is cleared after every try");
 
     await page.type("#el-key", GOOD);
@@ -185,7 +185,7 @@ test("errors and Stop are shown clearly", async () => {
   const { page } = await open(live);
   try {
     await page.select("#mode", "chat");
-    await page.type("#say-input", "fail karo");
+    await page.type("#say-input", "fail now");
     await page.keyboard.press("Enter");
     await page.waitForSelector("#live-error:not([hidden])");
     assert.match(await page.$eval("#live-error", (e) => e.textContent), /login/);
@@ -195,7 +195,7 @@ test("errors and Stop are shown clearly", async () => {
     await page.keyboard.press("Enter");
     await page.waitForSelector("#stop:not([hidden])");
     await page.click("#stop");
-    await page.waitForFunction(() => [...document.querySelectorAll(".msg.note")].some((m) => /Rok diya/.test(m.textContent)));
+    await page.waitForFunction(() => [...document.querySelectorAll(".msg.note")].some((m) => /Stopped/.test(m.textContent)));
     await page.waitForSelector("#stop", { hidden: true });
   } finally { await page.close(); await live.close(); }
 });
@@ -204,13 +204,13 @@ test("idle: before anything is said the screen invites you to talk (no LIVE badg
   const live = await startLive({ delay: 150 });
   const { page } = await open(live);
   try {
-    await page.waitForFunction(() => /Bolo ya likho/.test(document.getElementById("status").textContent));
+    await page.waitForFunction(() => /Speak or type/.test(document.getElementById("status").textContent));
     assert.equal(await page.$eval("#live", (e) => e.hidden), true);
     await page.type("#say-input", "client skit");
     await page.keyboard.press("Enter");
-    await page.waitForFunction(() => /Team Lead|kaam kar raha/.test(document.getElementById("status").textContent));
+    await page.waitForFunction(() => /Team Lead|working/.test(document.getElementById("status").textContent));
     assert.equal(await page.$eval("#live", (e) => e.hidden), false);
-    await page.waitForFunction(() => /khatam|Ho gaya/.test(document.getElementById("status").textContent), { timeout: 15000 });
+    await page.waitForFunction(() => /Meeting over|Done/.test(document.getElementById("status").textContent), { timeout: 15000 });
   } finally { await page.close(); await live.close(); }
 });
 
@@ -237,7 +237,7 @@ test("first run: 3 steps; 📷 uploads Insta screenshots to my-insta/, then Stud
     await page.type("#say-input", "@kapil, editing tips");
     await page.keyboard.press("Enter");
     await page.waitForFunction(() => !document.getElementById("stop").hidden || [...document.querySelectorAll(".msg.boss")].length > 0);
-    await page.waitForFunction(() => document.getElementById("send").textContent.indexOf("Bhejo") >= 0, { timeout: 15000 });
+    await page.waitForFunction(() => document.getElementById("send").textContent.indexOf("Send") >= 0, { timeout: 15000 });
     assert.ok(live.argsLog()[0].includes("/study @kapil, editing tips"));
     assert.deepEqual(errors, []);
   } finally { await page.close(); await live.close(); }

@@ -1,4 +1,4 @@
-// Unit tests for the live "baat karke kaam" app (live/lib/*). Pure logic, no network, no Claude.
+// Unit tests for the live "talk and it gets done" app (live/lib/*). Pure logic, no network, no Claude.
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { extractMeetingLines } = require("../../live/lib/lines.js");
@@ -12,18 +12,18 @@ const { MeetingState } = require("../../live/lib/meeting-state.js");
 // ---------- lines ----------
 test("extractMeetingLines finds 📢 agent lines in Team Lead text", () => {
   const txt = [
-    "Meeting shuru!",
-    "📢 🔍 **Research Agent:** Boss, 3 hooks diye, meri pick #2.",
-    "> 📢 ✍️ **Script Agent:** Boss, 50 second ka skit ready.",
+    "Meeting started!",
+    "📢 🔍 **Research Agent:** Boss, I gave 3 hooks, my pick #2.",
+    "> 📢 ✍️ **Script Agent:** Boss, 50 second skit is ready.",
     "📢 💬 **DM Agent**: Boss, CLIENT flow ready.",
-    "📢 🎙️ Voice Agent: Boss khud bolenge, best choice 💪",
-    "Research Agent ne bola ki skit chalega.", // plain sentence, not a report
+    "📢 🎙️ Voice Agent: Boss will speak it, best choice 💪",
+    "Research Agent said the skit will work.", // plain sentence, not a report
   ].join("\n");
   assert.deepEqual(extractMeetingLines(txt), [
-    { agent: "research", text: "Boss, 3 hooks diye, meri pick #2." },
-    { agent: "script", text: "Boss, 50 second ka skit ready." },
+    { agent: "research", text: "Boss, I gave 3 hooks, my pick #2." },
+    { agent: "script", text: "Boss, 50 second skit is ready." },
     { agent: "dm", text: "Boss, CLIENT flow ready." },
-    { agent: "voice", text: "Boss khud bolenge, best choice 💪" },
+    { agent: "voice", text: "Boss will speak it, best choice 💪" },
   ]);
   assert.deepEqual(extractMeetingLines(""), []);
   assert.deepEqual(extractMeetingLines(null), []);
@@ -40,29 +40,29 @@ test("StreamTracker: session, working/done per subagent, lines, chat, result", (
   const ev = [];
   const push = (o) => ev.push(...t.feed(o));
   push(init);
-  push(say("🟢 Meeting shuru · Editz AI Team"));
+  push(say("🟢 Meeting started · Editz AI Team"));
   push(taskUse("tu_1", "research-agent"));
   push(say("📢 🔍 **Research Agent:** inner subagent text", "tu_1")); // subagent's own text: ignored
   push(taskDone("tu_1"));
-  push(say("📢 🔍 **Research Agent:** Boss, 3 hooks diye."));
+  push(say("📢 🔍 **Research Agent:** Boss, I gave 3 hooks."));
   push({ type: "assistant", parent_tool_use_id: null, message: { content: [{ type: "tool_use", id: "tu_2", name: "Agent", input: { subagent_type: "dm-agent" } }] } });
   push(taskDone("tu_2"));
   push({ type: "result", subtype: "success", is_error: false, result: "done", session_id: "S1", total_cost_usd: 0.12, permission_denials: [{ tool_name: "Bash" }] });
   assert.deepEqual(ev.map((e) => e.type), ["session", "chat", "working", "done", "line", "working", "done", "result"]);
   assert.equal(ev[0].id, "S1");
-  assert.equal(ev[1].text, "🟢 Meeting shuru · Editz AI Team");
+  assert.equal(ev[1].text, "🟢 Meeting started · Editz AI Team");
   assert.deepEqual(ev[2], { type: "working", agent: "research" });
   assert.deepEqual(ev[3], { type: "done", agent: "research" });
-  assert.deepEqual(ev[4], { type: "line", agent: "research", text: "Boss, 3 hooks diye." });
+  assert.deepEqual(ev[4], { type: "line", agent: "research", text: "Boss, I gave 3 hooks." });
   assert.equal(ev[5].agent, "dm");
   assert.deepEqual(ev[7], { type: "result", ok: true, text: "done", sessionId: "S1", cost: 0.12, denied: ["Bash"] });
 });
 
 test("StreamTracker: text with meeting lines also gives the rest as chat; junk lines never throw", () => {
   const t = new StreamTracker();
-  const ev = t.feedLine(JSON.stringify(say("Ye raha update:\n📢 ✂️ **Editor Agent:** Boss, edit plan ready.")));
+  const ev = t.feedLine(JSON.stringify(say("Here is the update:\n📢 ✂️ **Editor Agent:** Boss, edit plan ready.")));
   assert.deepEqual(ev.map((e) => e.type), ["line", "chat"]);
-  assert.equal(ev[1].text, "Ye raha update:");
+  assert.equal(ev[1].text, "Here is the update:");
   assert.deepEqual(t.feedLine("not json {"), []);
   assert.deepEqual(t.feedLine(""), []);
   assert.deepEqual(t.feed({ type: "rate_limit_event" }), []);
@@ -87,16 +87,16 @@ test("buildClaudeArgs: headless stream, safe permissions, resume when we have a 
   assert.ok(!a.includes("--resume"));
   const joined = a.join(" ");
   assert.doesNotMatch(joined, /bypassPermissions|dangerously/);
-  const b = buildClaudeArgs({ text: "hook chhota karo", sessionId: "S1" });
+  const b = buildClaudeArgs({ text: "make the hook shorter", sessionId: "S1" });
   assert.equal(b[b.indexOf("--resume") + 1], "S1");
   assert.ok(ALLOWED_TOOLS.every((t) => !/^Bash$|Bash\(\*|curl|rm/.test(t)), "no open shell, no curl, no rm");
   assert.match(LEAD_PROMPT, /Meeting Screen/);
-  assert.throws(() => buildClaudeArgs({ text: "  " }), /khali/);
+  assert.throws(() => buildClaudeArgs({ text: "  " }), /empty/);
 });
 
 // ---------- cast ----------
 test("parseVoiceCast reads the profile line and voiceIdFor maps free voices", () => {
-  const md = "- Voice cast (ElevenLabs, /voice-setup se): Boss = Liam, Research = Jessica, Script = Charlie, DM Agent = Lily\n- Voice model: eleven_flash_v2_5";
+  const md = "- Voice cast (ElevenLabs, from /voice-setup): Boss = Liam, Research = Jessica, Script = Charlie, DM Agent = Lily\n- Voice model: eleven_flash_v2_5";
   const cast = parseVoiceCast(md);
   assert.deepEqual(cast, { lead: "Liam", research: "Jessica", script: "Charlie", dm: "Lily" });
   assert.equal(voiceIdFor("Jessica"), "cgSgspJ2msm6clMCkdW9");
@@ -161,13 +161,13 @@ test("MeetingState turns stream events into the Meeting Screen format", () => {
   assert.deepEqual(s.lines.map((l) => [l.n, l.agent]), [[1, "research"], [2, "script"]]);
   assert.deepEqual(core.normalizeMeeting(s).errors, []);
   // next turn keeps old lines and numbering (screen must not replay them)
-  m.startTurn("hook chhota karo");
-  m.apply({ type: "line", agent: "script", text: "Boss, naya hook." });
+  m.startTurn("make the hook shorter");
+  m.apply({ type: "line", agent: "script", text: "Boss, new hook." });
   assert.deepEqual(m.snapshot().lines.map((l) => l.n), [1, 2, 3]);
   assert.equal(m.snapshot().status, "running");
   m.setAudio(3, "/api/tts/3.mp3");
   assert.equal(m.snapshot().lines[2].audio, "/api/tts/3.mp3");
-  assert.equal(m.lineText(3), "Boss, naya hook.");
+  assert.equal(m.lineText(3), "Boss, new hook.");
   assert.equal(m.lineText(99), null);
 });
 
@@ -230,18 +230,18 @@ test("MeetingState: one line per agent per turn, and lines merged from meeting.j
   const m = new MeetingState();
   m.startTurn("/meeting x");
   m.apply({ type: "line", agent: "research", text: "Boss, A." });
-  m.apply({ type: "line", agent: "research", text: "Boss, A (Team Lead ne thoda badal ke likha)." });
+  m.apply({ type: "line", agent: "research", text: "Boss, A (the Team Lead reworded it a little)." });
   const file = { lines: [{ n: 1, agent: "research", text: "Boss, A!" }, { n: 2, agent: "script", text: "Boss, B." }], status: "running", working: "dm" };
   assert.equal(m.mergeFile("reels/x/meeting.js", file), true);
   assert.deepEqual(m.snapshot().lines.map((l) => [l.agent, l.text]), [["research", "Boss, A."], ["script", "Boss, B."]]);
   assert.equal(m.mergeFile("reels/x/meeting.js", file), false, "nothing new");
-  m.apply({ type: "line", agent: "script", text: "Boss, B dobara." });
+  m.apply({ type: "line", agent: "script", text: "Boss, B again." });
   assert.equal(m.snapshot().lines.length, 2, "script already spoke this turn");
   // follow-up turn: old file lines are not re-added, only new ones
-  m.startTurn("hook chhota karo");
-  const file2 = { lines: [...file.lines, { n: 3, agent: "script", text: "Boss, naya hook." }], status: "done", result: { keyword: "CLIENT" } };
+  m.startTurn("make the hook shorter");
+  const file2 = { lines: [...file.lines, { n: 3, agent: "script", text: "Boss, new hook." }], status: "done", result: { keyword: "CLIENT" } };
   assert.equal(m.mergeFile("reels/x/meeting.js", file2), true);
-  assert.deepEqual(m.snapshot().lines.map((l) => l.text), ["Boss, A.", "Boss, B.", "Boss, naya hook."]);
+  assert.deepEqual(m.snapshot().lines.map((l) => l.text), ["Boss, A.", "Boss, B.", "Boss, new hook."]);
   assert.equal(m.snapshot().result.keyword, "CLIENT");
   assert.equal(m.snapshot().status, "running", "file status never ends the turn; the process exit does");
 });
@@ -249,14 +249,14 @@ test("MeetingState: one line per agent per turn, and lines merged from meeting.j
 test("MeetingState: a new /meeting clears the board, follow-ups keep it, line numbers keep growing", () => {
   const core = require("../../meeting-screen/src/core.js");
   const m = new MeetingState();
-  m.startTurn("/meeting pehli reel");
+  m.startTurn("/meeting first reel");
   m.apply({ type: "line", agent: "research", text: "Boss, A." });
-  m.apply({ type: "result", ok: true, text: "Hook: purana hook" });
+  m.apply({ type: "result", ok: true, text: "Hook: old hook" });
   const first = m.snapshot();
-  m.startTurn("Editor Agent, edit guideline do"); // follow-up: same board
+  m.startTurn("Editor Agent, give the edit guideline"); // follow-up: same board
   m.apply({ type: "line", agent: "editor", text: "Boss, B." });
   assert.equal(m.snapshot().lines.length, 2);
-  m.startTurn("/meeting doosri reel"); // new meeting: clean board
+  m.startTurn("/meeting second reel"); // new meeting: clean board
   const clean = m.snapshot();
   assert.equal(clean.lines.length, 0);
   assert.equal(clean.result.hook, null);

@@ -13,7 +13,7 @@ class Budget {
   left() { return this.limit - this.spent; }
   canSpend(n) { return n <= this.left(); }
   spend(n) {
-    if (!this.canSpend(n)) throw new Error("ElevenLabs budget khatam (is session ki limit)");
+    if (!this.canSpend(n)) throw new Error("ElevenLabs budget used up (this session's limit)");
     this.spent += n;
   }
 }

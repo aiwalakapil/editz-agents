@@ -1,24 +1,26 @@
 # /meeting demo (example, based on our Day 16 reel)
 
+The team speaks Hinglish by default; the lines below are shown in English. The hook stays in Hinglish because it is spoken in the reel (English meaning in brackets).
+
 ```
-> /meeting client ke raat 11 baje wale changes pe skit, episode 2
+> /meeting skit about the client's 11 PM changes, episode 2
 
-🟢 Meeting shuru · Editz AI Team
+🟢 Meeting started · Editz AI Team
 👔 Boss · 🔍 Research · ✍️ Script · 🎙️ Voice · 🎨 Visual · ✂️ Editor · 💬 DM
-Profile mil gaya: video editing tips, @editz.by.kapil ✅
+Profile found: video editing tips, @editz.by.kapil ✅
 
-📢 🔍 **Research Agent:** Boss, Episode 1 (team meeting skit) 94.5K pe gaya, plain explainers ~6K. Sequel ka gap khaali hai, isliye Ep 2 sahi pick hai.
-📢 ✍️ **Script Agent:** Boss, 50 second ka script ready. Hook: "Raat 11 baje… CLIENT ka message 😰", twist: "pehla wala hi achha tha".
-📢 🎙️ **Voice Agent:** Boss, 7 voices ka cast same rakha (Ep 1 wala). Total ~1,200 characters.
-📢 🎨 **Visual Agent:** Boss, is reel mein AI images nahi chahiye, call UI hi kaafi hai ✅
-📢 💬 **DM Agent:** Boss, CLIENT keyword ka flow ready, follow gate laga diya, main DM 564 characters.
-📢 ✂️ **Editor Agent:** Boss, edit plan ready. 2 second ka silent beat (🦗) punchline se pehle.
+📢 🔍 **Research Agent:** Boss, Episode 1 (team meeting skit) reached 94.5K, plain explainers ~6K. Nobody has made a sequel yet, so Ep 2 is the right pick.
+📢 ✍️ **Script Agent:** Boss, the 50-second script is ready. Hook: "Raat 11 baje… CLIENT ka message 😰" (11 PM… a message from the CLIENT), twist: "pehla wala hi achha tha" (the first one was better).
+📢 🎙️ **Voice Agent:** Boss, I kept the same 7-voice cast (from Ep 1). Total ~1,200 characters.
+📢 🎨 **Visual Agent:** Boss, this reel needs no AI images, the call UI is enough ✅
+📢 💬 **DM Agent:** Boss, the CLIENT keyword flow is ready, follow gate added, main DM 564 characters.
+📢 ✂️ **Editor Agent:** Boss, edit plan ready. A 2-second silent beat (🦗) before the punchline.
 
-✅ Meeting khatam · Reel Pack: reels/2026-12-04-client-ep2/
-Hook: "Raat 11 baje… CLIENT ka message 😰"
+✅ Meeting over · Reel Pack: reels/2026-12-04-client-ep2/
+Hook: "Raat 11 baje… CLIENT ka message 😰" (11 PM… a message from the CLIENT)
 Keyword: CLIENT
-Next step: 03-voice.md ke 7 blocks ElevenLabs mein generate karo
-💪 Client se mat daro. Sahi system ho toh har revision 10 minute ka kaam hai.
+Next step: generate the 7 blocks of 03-voice.md in ElevenLabs
+💪 Don't be scared of clients. With the right system, every revision is a 10-minute job.
 ```
 
 The full files from this run are in [`reel-pack-client/`](reel-pack-client/). The finished reel: Instagram @editz.by.kapil, "AI Team · Episode 2".

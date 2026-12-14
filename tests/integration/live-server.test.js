@@ -5,7 +5,7 @@ const fs = require("node:fs");
 const { fakeElevenLabs, startLive, request, sse } = require("../helpers/live.js");
 
 const KEY = "sk_test_never_leak_1234567890";
-const PROFILE = "- Naam (sign-off): Kapil\n- Voice cast (ElevenLabs, /voice-setup se): Boss = Liam, Research = Jessica, Script = Charlie\n";
+const PROFILE = "- Name (sign-off): Kapil\n- Voice cast (ElevenLabs, from /voice-setup): Boss = Liam, Research = Jessica, Script = Charlie\n";
 
 test("page: served with token + CSP; wrong Host is refused (DNS rebinding)", async () => {
   const live = await startLive();
@@ -79,12 +79,12 @@ test("follow-up turn resumes the same Claude session; busy server says 409", asy
   try {
     await s.waitFor((e) => e.type === "hello");
     assert.equal((await request(live.port, "POST", "/api/say", { body: { text: "client skit", mode: "meeting" }, token: live.token })).status, 202);
-    assert.equal((await request(live.port, "POST", "/api/say", { body: { text: "aur ek" }, token: live.token })).status, 409);
+    assert.equal((await request(live.port, "POST", "/api/say", { body: { text: "one more" }, token: live.token })).status, 409);
     await s.waitFor((e) => e.type === "busy" && e.busy === false, 15000);
-    assert.equal((await request(live.port, "POST", "/api/say", { body: { text: "hook chhota karo", mode: "chat" }, token: live.token })).status, 202);
+    assert.equal((await request(live.port, "POST", "/api/say", { body: { text: "make the hook shorter", mode: "chat" }, token: live.token })).status, 202);
     await s.waitFor((e) => e.type === "result" && e.denied && e.denied.includes("Bash"));
     const [, second] = live.argsLog();
-    assert.equal(second[second.indexOf("-p") + 1], "hook chhota karo");
+    assert.equal(second[second.indexOf("-p") + 1], "make the hook shorter");
     assert.equal(second[second.indexOf("--resume") + 1], "S-fake-1");
     await s.waitFor((e) => e.type === "state" && e.meeting.lines.length === 6);
   } finally { s.close(); await live.close(); }
@@ -95,7 +95,7 @@ test("stop: kills a running Claude turn", async () => {
   const s = sse(live.port, live.token);
   try {
     await s.waitFor((e) => e.type === "hello");
-    await request(live.port, "POST", "/api/say", { body: { text: "slow kaam" }, token: live.token });
+    await request(live.port, "POST", "/api/say", { body: { text: "slow work" }, token: live.token });
     await s.waitFor((e) => e.type === "busy" && e.busy === true);
     assert.equal((await request(live.port, "POST", "/api/stop", { token: live.token })).status, 200);
     await s.waitFor((e) => e.type === "busy" && e.busy === false, 5000);
@@ -103,7 +103,7 @@ test("stop: kills a running Claude turn", async () => {
   } finally { s.close(); await live.close(); }
 });
 
-test("Claude error (not logged in) and missing Claude become clear Hinglish errors", async () => {
+test("Claude error (not logged in) and missing Claude become clear error messages", async () => {
   const live = await startLive();
   const s = sse(live.port, live.token);
   try {
@@ -114,13 +114,13 @@ test("Claude error (not logged in) and missing Claude become clear Hinglish erro
     await s.waitFor((e) => e.type === "busy" && e.busy === false);
   } finally { s.close(); await live.close(); }
 
-  const missing = await startLive({ claude: { bin: "C:/nahi/hai/claude.exe", prefix: [] } });
+  const missing = await startLive({ claude: { bin: "C:/does-not/exist/claude.exe", prefix: [] } });
   const s2 = sse(missing.port, missing.token);
   try {
     await s2.waitFor((e) => e.type === "hello");
     await request(missing.port, "POST", "/api/say", { body: { text: "hi" }, token: missing.token });
     const err = await s2.waitFor((e) => e.type === "error");
-    assert.match(err.message, /Claude Code nahi mila/);
+    assert.match(err.message, /Claude Code not found/);
     await s2.waitFor((e) => e.type === "busy" && e.busy === false);
   } finally { s2.close(); await missing.close(); }
 });
@@ -149,7 +149,7 @@ test("ElevenLabs: off by default, needs a key, proxies with cast voice, caches, 
     const last = s.events.filter((e) => e.type === "state").pop().meeting;
     assert.ok(last.lines.every((l) => /^\/api\/tts\/\d+\.mp3\?k=/.test(l.audio)), JSON.stringify(last.lines));
 
-    // spoken text drops "#" and emoji: line 1 "Boss, 3 hooks diye, meri pick 2." = 32 chars -> 16 credits at 0.5
+    // spoken text drops "#" and emoji: line 1 "Boss, I gave 3 hooks, my pick 2." = 32 chars -> 16 credits at 0.5
     assert.equal(last.lines.length, 5);
     const a1 = await request(live.port, "GET", last.lines[0].audio);
     assert.equal(a1.status, 200);
@@ -158,7 +158,7 @@ test("ElevenLabs: off by default, needs a key, proxies with cast voice, caches, 
     assert.equal(el.calls.length, 1);
     assert.equal(el.calls[0].key, KEY);
     assert.match(el.calls[0].url, /^\/v1\/text-to-speech\/cgSgspJ2msm6clMCkdW9\?output_format=mp3_44100_128/, "Research = Jessica");
-    assert.deepEqual(el.calls[0].body, { text: "Boss, 3 hooks diye, meri pick 2.", model_id: "eleven_flash_v2_5" });
+    assert.deepEqual(el.calls[0].body, { text: "Boss, I gave 3 hooks, my pick 2.", model_id: "eleven_flash_v2_5" });
 
     const again = await request(live.port, "GET", last.lines[0].audio);
     assert.equal(again.status, 200);
@@ -227,7 +227,7 @@ test("setup: hello tells the page if Claude Code was found (for the Claude butto
     assert.equal(hello.setup.folder, live.dir);
   } finally { s.close(); await live.close(); }
 
-  const missing = await startLive({ claude: { bin: "C:/nahi/hai/claude.exe", prefix: [] } });
+  const missing = await startLive({ claude: { bin: "C:/does-not/exist/claude.exe", prefix: [] } });
   const s2 = sse(missing.port, missing.token);
   try {
     assert.equal((await s2.waitFor((e) => e.type === "hello")).setup.claude, false);
@@ -253,7 +253,7 @@ test("key box: token needed, bad format never reaches ElevenLabs, wrong key is r
 
     const wrong = await request(live.port, "POST", "/api/key", { body: { key: "sk_wrong_key_000000000000000" }, token: live.token, origin });
     assert.equal(wrong.status, 400);
-    assert.match(wrong.json.error, /galat/);
+    assert.match(wrong.json.error, /wrong key/i);
     const st0 = await request(live.port, "POST", "/api/voice", { body: { on: true }, token: live.token });
     assert.equal(st0.status, 400, "wrong key was not kept");
 
@@ -327,7 +327,7 @@ test("key box: ElevenLabs unreachable -> 502, key not kept", async () => {
   try {
     const r = await request(live.port, "POST", "/api/key", { body: { key: "sk_offline_key_1234567890" }, token: live.token });
     assert.equal(r.status, 502);
-    assert.match(r.json.error, /internet|pahunch/);
+    assert.match(r.json.error, /internet|reach/);
     assert.equal((await request(live.port, "POST", "/api/voice", { body: { on: true }, token: live.token })).status, 400);
   } finally { await live.close(); }
 });

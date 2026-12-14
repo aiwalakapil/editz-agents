@@ -1,16 +1,16 @@
 # One reel, start to finish (example)
 
-> Shortcut: Claude Code mein `/meeting <idea>` ye saare steps ek saath chala deta hai. Neeche manual tareeka hai, ek-ek agent ke saath.
+> Shortcut: in Claude Code, `/meeting <idea>` runs all these steps at once. Below is the manual way, one agent at a time.
 
 Niche: phone video editing for beginners. Free gift: a PDF of 7 caption styles. Keyword: STYLE.
 
 1. **research-agent**
-   > "Ye 3 creators ki last 20 reels ke captions aur views paste kar raha hoon. Mere liye 5 ideas do. Meri last 5 reels: 211, 1238, 402, 307, 566 views."
+   > "I'm pasting the captions and views of the last 20 reels of these 3 creators. Give me 5 ideas. My last 5 reels: 211, 1238, 402, 307, 566 views."
 
    It returns the rules (for example: result in frame 1, a hook about the viewer, 25–35 s) and 5 ideas. Pick one: "1 video, 7 caption styles".
 
 2. **script-agent**
-   > "Idea: 1 video, 7 caption styles. Viewer: beginner creator. Gift: 7 styles ki PDF. Keyword STYLE."
+   > "Idea: 1 video, 7 caption styles. Viewer: beginner creator. Gift: a PDF of the 7 styles. Keyword STYLE."
 
    It returns the script table, recording notes, the caption and the YT version.
 
@@ -19,10 +19,10 @@ Niche: phone video editing for beginners. Free gift: a PDF of 7 caption styles. 
 4. **visual-agent**: only if you need AI shots (product ad, B-roll).
 
 5. **editor-agent**
-   > "raw/ folder ke takes se edit plan banao, captions + effects + music, Instagram aur YouTube dono export."
+   > "Make an edit plan from the takes in the raw/ folder: captions + effects + music, export for both Instagram and YouTube."
 
 6. **dm-agent**
-   > "Keyword STYLE, DM mein PDF link: ___"
+   > "Keyword STYLE, PDF link for the DM: ___"
 
    Paste the result into GrowDM (or any comment-to-DM tool).
 

@@ -16,7 +16,7 @@ function Get-EditzFile($rel, $dest) {
 }
 foreach ($a in $agents)   { Get-EditzFile "agents/$a.md"   (Join-Path $aDest "$a.md"); Write-Host "  OK $a" }
 foreach ($c in $commands) { Get-EditzFile "commands/$c.md" (Join-Path $cDest "$c.md"); Write-Host "  OK /$c" }
-Get-EditzFile "meeting-screen/meeting.html" (Join-Path $eDest "meeting.html"); Write-Host "  OK Meeting Screen (browser mein team ki call)"
+Get-EditzFile "meeting-screen/meeting.html" (Join-Path $eDest "meeting.html"); Write-Host "  OK Meeting Screen (the team's call in your browser)"
 $liveFiles = "live/server.js","live/live.html","live/lib/args.js","live/lib/budget.js","live/lib/cast.js","live/lib/claude-bin.js","live/lib/key-store.js","live/lib/lines.js","live/lib/meeting-state.js","live/lib/security.js","live/lib/stream.js","meeting-screen/src/core.js"
 foreach ($f in $liveFiles) { Get-EditzFile $f (Join-Path $eDest ($f -replace "/", "\")) }
 # Your Editz folder: profile, Insta screenshots, studies and every Reel Pack are saved here.
@@ -27,20 +27,20 @@ $launcher = Join-Path $eDest "Editz-Live.cmd"
   "@echo off",
   "title Editz Live",
   "cd /d `"$work`"",
-  "where node >nul 2>nul || (echo Node.js nahi mila. https://nodejs.org se LTS install karo, phir ye shortcut dobara kholo. & pause & exit /b 1)",
+  "where node >nul 2>nul || (echo Node.js not found. Install the LTS from https://nodejs.org, then open this shortcut again. & pause & exit /b 1)",
   "node `"%USERPROFILE%\.claude\editz\live\server.js`"",
   "pause"
 ) | Set-Content -Encoding ascii $launcher
-Write-Host "  OK Editz Live (bolke kaam, Node chahiye)"
+Write-Host "  OK Editz Live (talk to the team, needs Node)"
 $desk = [Environment]::GetFolderPath("Desktop")
 if ($desk -and $desk.StartsWith($env:USERPROFILE) -and (Test-Path $desk)) {
   try {
     $sc = (New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path $desk "Editz Live.lnk"))
     $sc.TargetPath = $launcher; $sc.WorkingDirectory = $work; $sc.IconLocation = "shell32.dll,138"; $sc.Save()
-    Write-Host "  OK Desktop pe 'Editz Live' shortcut"
-  } catch { Write-Host "  (Desktop shortcut nahi bana: $launcher seedha chalao)" }
+    Write-Host "  OK 'Editz Live' shortcut on the Desktop"
+  } catch { Write-Host "  (Could not make the Desktop shortcut: run $launcher directly)" }
 }
 Write-Host ""
-Write-Host "Editz AI team install ho gayi! (6 agents + /meeting + /study + /editz-setup + /voice-setup + /voice)"
-Write-Host "Tumhara folder: $work  (profile, Insta screenshots, study aur har Reel Pack yahin)"
-Write-Host "Ab: Desktop pe 'Editz Live' double-click karo  (ya terminal: cd `"$work`"; claude  ->  /meeting)"
+Write-Host "Editz AI team installed! (6 agents + /meeting + /study + /editz-setup + /voice-setup + /voice)"
+Write-Host "Your folder: $work  (profile, Insta screenshots, studies and every Reel Pack go here)"
+Write-Host "Next: double-click 'Editz Live' on the Desktop  (or in a terminal: cd `"$work`"; claude  ->  /meeting)"

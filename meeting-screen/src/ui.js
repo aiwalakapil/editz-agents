@@ -34,7 +34,7 @@
     nm.textContent = a.name;
     var st = document.createElement("div");
     st.className = "state";
-    st.textContent = id === "boss" ? "👑 Boss" : "intezaar mein";
+    st.textContent = id === "boss" ? "👑 Boss" : "waiting";
     var wv = document.createElement("div");
     wv.className = "wave";
     wv.innerHTML = "<i></i><i></i><i></i><i></i>";
@@ -72,7 +72,7 @@
       t.el.classList.toggle("speaking", speakingAgent === id);
       t.el.classList.toggle("reported", hasLine && !working);
       t.state.textContent =
-        speakingAgent === id ? "bol raha hai 🔊" : working ? "kaam kar raha hai" : hasLine ? "✅ report di" : "intezaar mein";
+        speakingAgent === id ? "speaking 🔊" : working ? "working" : hasLine ? "✅ reported" : "waiting";
     });
     if (speakingAgent === "lead") tiles.boss.el.classList.add("speaking");
     else tiles.boss.el.classList.remove("speaking");
@@ -83,11 +83,11 @@
     renderBoss(m.boss);
     $("live").hidden = m.status !== "running";
     if (m.status === "done") {
-      if (LIVE && !m.lines.length) $("status").textContent = "🎤 Bolo ya likho: aaj ki reel ka idea";
-      else if (LIVE && !(m.result.hook || m.result.keyword)) $("status").textContent = "✅ Ho gaya. Aage kya karein? 🎤 bolo ya likho";
-      else $("status").textContent = "✅ Meeting khatam · Reel Pack ready";
-    } else if (m.working) $("status").textContent = C.AGENTS[m.working].emoji + " " + C.AGENTS[m.working].name + " kaam kar raha hai…";
-    else $("status").textContent = LIVE ? "🧑‍💼 Team Lead soch raha hai…" : "🟢 Meeting chal rahi hai";
+      if (LIVE && !m.lines.length) $("status").textContent = "🎤 Speak or type: today's reel idea";
+      else if (LIVE && !(m.result.hook || m.result.keyword)) $("status").textContent = "✅ Done. What next? 🎤 Speak or type";
+      else $("status").textContent = "✅ Meeting over · Reel Pack ready";
+    } else if (m.working) $("status").textContent = C.AGENTS[m.working].emoji + " " + C.AGENTS[m.working].name + " is working…";
+    else $("status").textContent = LIVE ? "🧑‍💼 Team Lead is thinking…" : "🟢 Meeting in progress";
 
     var ol = $("transcript");
     if (ol.children.length !== m.lines.length || ol.dataset.sig !== sig(m)) {
@@ -146,7 +146,7 @@
       if (meeting && meeting.status === "done" && meeting.lines.length && player.started && !player.queue.length) {
         var packed = meeting.result.hook || meeting.result.keyword;
         $("caption-who").textContent = "✅";
-        $("caption-text").textContent = LIVE && !packed ? "Ho gaya. Aage kya karein? 🎤 bolo ya likho" : "Meeting khatam. Reel Pack ready, files check karo.";
+        $("caption-text").textContent = LIVE && !packed ? "Done. What next? 🎤 Speak or type" : "Meeting over. Reel Pack ready, check the files.";
         scrollIntoSide($("result"));
       }
     }
@@ -222,7 +222,7 @@
     var res = C.normalizeMeeting(raw);
     var fresh = C.newLines(meeting, res.meeting);
     meeting = res.meeting;
-    showWarn(res.errors.length ? "⚠️ meeting.js mein kuch gadbad: " + res.errors[0] : "");
+    showWarn(res.errors.length ? "⚠️ Problem in meeting.js: " + res.errors[0] : "");
     if (fresh.length && opts && opts.silent) dispatch({ type: "hush", lines: fresh });
     else if (fresh.length) dispatch({ type: "enqueue", lines: fresh });
     else render();
@@ -248,13 +248,13 @@
     s.onload = function () {
       s.remove();
       if (window.EDITZ_MEETING !== undefined) { $("demo-btn").hidden = true; apply(window.EDITZ_MEETING); }
-      else showWarn("⚠️ meeting.js abhi likha ja raha hai ya galat hai. Purani screen dikh rahi hai…");
+      else showWarn("⚠️ meeting.js is being written or has an error. Showing the last good screen…");
       next();
     };
     s.onerror = function () {
       s.remove();
       if (!meeting) {
-        $("status").textContent = "Meeting ka intezaar… (meeting.js abhi nahi bana)";
+        $("status").textContent = "Waiting for the meeting… (meeting.js not made yet)";
         $("demo-btn").hidden = false;
       }
       next();
@@ -267,13 +267,14 @@
   }
 
   // ---------- demo mode (?demo=1): sample meeting, no files ----------
+  // The team speaks Hinglish, so the demo does too (it is also shown in Hindi reels). English meaning after each line.
   var DEMO_LINES = [
-    ["research", "Boss, idea clear hai. 3 hooks diye, meri pick: viewer ka dard + frame 1 pe result."],
-    ["script", "Boss, 45 second ka skit ready. Hook: raat 11 baje client ka message."],
-    ["voice", "Boss, har character ki alag awaaz set. Turbo pe lagbhag 600 credits."],
-    ["visual", "Boss, 3 shots ke prompts ready. Thumbnail mein tumhara face."],
-    ["editor", "Boss, edit plan ready. Captions bade, har 2 second pe cut."],
-    ["dm", "Boss, keyword CLIENT ka flow ready. Follow gate bhi laga diya."],
+    ["research", "Boss, idea clear hai. 3 hooks diye, meri pick: viewer ka dard + frame 1 pe result."], // The idea is clear. I gave 3 hooks, my pick: the viewer's pain + the result in frame 1.
+    ["script", "Boss, 45 second ka skit ready. Hook: raat 11 baje client ka message."], // The 45-second skit is ready. Hook: a client message at 11 PM.
+    ["voice", "Boss, har character ki alag awaaz set. Turbo pe lagbhag 600 credits."], // Every character has its own voice. About 600 credits on Turbo.
+    ["visual", "Boss, 3 shots ke prompts ready. Thumbnail mein tumhara face."], // Prompts for 3 shots are ready. Your face goes in the thumbnail.
+    ["editor", "Boss, edit plan ready. Captions bade, har 2 second pe cut."], // Edit plan ready. Big captions, a cut every 2 seconds.
+    ["dm", "Boss, keyword CLIENT ka flow ready. Follow gate bhi laga diya."], // The CLIENT keyword flow is ready. Follow gate added too.
   ];
   function demo() {
     var steps = [];
@@ -293,7 +294,7 @@
         status: last ? "done" : "running",
         working: st.working,
         lines: st.lines,
-        result: { hook: "Raat 11 baje client ka message…", keyword: "CLIENT", next: "/voice chalao, phir edit" },
+        result: { hook: "Raat 11 baje client ka message…", keyword: "CLIENT", next: "/voice chalao, phir edit" }, // hook: "A client message at 11 PM…", next: "Run /voice, then edit"
       });
       i += 1;
       if (!last) setTimeout(tick, POLL);
@@ -352,7 +353,7 @@
   if (DEMO) demo();
   else if (LIVE) {
     $("overlay").hidden = true; // live app: the first click/Enter in the talk bar unlocks sound
-    $("status").textContent = "🎤 Bolo ya likho: aaj ki reel ka idea";
+    $("status").textContent = "🎤 Speak or type: today's reel idea";
   }
   else poll();
 })();

@@ -32,7 +32,7 @@ const BASE = {
 test("missing meeting.js: page waits politely, no crash", async () => {
   const dir = h.tmpReel("wait");
   const { page, errors } = await open(dir);
-  await page.waitForFunction(() => /intezaar/i.test(document.getElementById("status").textContent));
+  await page.waitForFunction(() => /waiting/i.test(document.getElementById("status").textContent));
   assert.deepEqual(errors, []);
   assert.equal(await page.$$eval(".tile", (t) => t.length), 7);
   await page.close();
@@ -67,11 +67,11 @@ test("Start: lines play in order; mp3 when present, free voice otherwise; tile g
     ...BASE,
     status: "done",
     lines: [
-      { n: 1, agent: "research", text: "Boss, research ho gayi.", audio: "meeting-audio/01-research.wav" },
+      { n: 1, agent: "research", text: "Boss, research is done.", audio: "meeting-audio/01-research.wav" },
       { n: 2, agent: "script", text: "Boss, **script** ready 🎬" },
       { n: 3, agent: "dm", text: "Boss, DM flow ready.", audio: "meeting-audio/missing.mp3" },
     ],
-    result: { hook: "Raat 11 baje…", keyword: "CLIENT", next: "/voice chalao" },
+    result: { hook: "11 PM…", keyword: "CLIENT", next: "run /voice" },
   });
   const { page, errors } = await open(dir);
   await page.waitForSelector("#start", { visible: true });
@@ -94,7 +94,7 @@ test("Start: lines play in order; mp3 when present, free voice otherwise; tile g
 
 test("live: new lines + working agent appear without reload; done shows the result card", async () => {
   const dir = h.tmpReel("live");
-  h.writeMeeting(dir, { ...BASE, working: "script", lines: [{ n: 1, agent: "research", text: "Boss, 3 hooks diye." }] });
+  h.writeMeeting(dir, { ...BASE, working: "script", lines: [{ n: 1, agent: "research", text: "Boss, I gave 3 hooks." }] });
   const { page, errors } = await open(dir);
   await page.click("#start");
   await page.waitForSelector('.tile[data-agent="script"].working');
@@ -105,8 +105,8 @@ test("live: new lines + working agent appear without reload; done shows the resu
     ...BASE,
     working: "dm",
     lines: [
-      { n: 1, agent: "research", text: "Boss, 3 hooks diye." },
-      { n: 2, agent: "script", text: "Boss, 50 sec ka skit ready." },
+      { n: 1, agent: "research", text: "Boss, I gave 3 hooks." },
+      { n: 2, agent: "script", text: "Boss, 50 sec skit is ready." },
     ],
   });
   await page.waitForSelector('.tile[data-agent="dm"].working');
@@ -117,15 +117,15 @@ test("live: new lines + working agent appear without reload; done shows the resu
     ...BASE,
     status: "done",
     lines: [
-      { n: 1, agent: "research", text: "Boss, 3 hooks diye." },
-      { n: 2, agent: "script", text: "Boss, 50 sec ka skit ready." },
+      { n: 1, agent: "research", text: "Boss, I gave 3 hooks." },
+      { n: 2, agent: "script", text: "Boss, 50 sec skit is ready." },
       { n: 3, agent: "dm", text: "Boss, CLIENT keyword ready." },
     ],
-    result: { hook: "Raat 11 baje client…", keyword: "CLIENT", next: "/voice chalao" },
+    result: { hook: "11 PM client…", keyword: "CLIENT", next: "run /voice" },
   });
   await page.waitForSelector("#result:not([hidden])");
   assert.match(await text(page, "#result"), /CLIENT/);
-  assert.match(await text(page, "#status"), /khatam/i);
+  assert.match(await text(page, "#status"), /Meeting over/i);
   assert.equal(await page.$(".tile.working"), null);
   await page.waitForFunction(() => window.EditzMeeting.debug().player.played.length === 3);
   assert.equal(await page.$$eval("#transcript li", (l) => l.length), 3);
@@ -197,7 +197,7 @@ test("demo mode (?demo=1) runs a sample meeting with no files", async () => {
   await page.close();
 });
 
-test("🔁 Dobara suno replays the whole meeting once more", async () => {
+test("🔁 Play again replays the whole meeting once more", async () => {
   const dir = h.tmpReel("replay");
   h.writeMeeting(dir, {
     ...BASE, status: "done",
@@ -214,15 +214,15 @@ test("🔁 Dobara suno replays the whole meeting once more", async () => {
   await page.close();
 });
 
-test("at the end: caption says khatam and the result card is scrolled into view", async () => {
+test("at the end: caption says the meeting is over and the result card is scrolled into view", async () => {
   const dir = h.tmpReel("end");
-  const lines = Array.from({ length: 9 }, (_, i) => ({ n: i + 1, agent: ["research", "script", "voice", "visual", "editor", "dm"][i % 6], text: "Boss, line number " + (i + 1) + " ki lambi report, taaki notes scroll karein. ".repeat(3) }));
+  const lines = Array.from({ length: 9 }, (_, i) => ({ n: i + 1, agent: ["research", "script", "voice", "visual", "editor", "dm"][i % 6], text: "Boss, line number " + (i + 1) + " has a long report, so the notes scroll. ".repeat(3) }));
   h.writeMeeting(dir, { ...BASE, status: "done", lines, result: { hook: "H", keyword: "CLIENT", next: "N" } });
   const { page } = await open(dir);
   await page.setViewport({ width: 1280, height: 720 });
   await page.click("#start");
   await page.waitForFunction(() => window.EditzMeeting.debug().player.played.length === 9, { timeout: 15000 });
-  await page.waitForFunction(() => /khatam/i.test(document.getElementById("caption-text").textContent));
+  await page.waitForFunction(() => /Meeting over/i.test(document.getElementById("caption-text").textContent));
   // smooth scroll takes a moment; the card must end up inside the notes panel AND on screen
   await page.waitForFunction(() => {
     const side = document.querySelector(".side").getBoundingClientRect();
@@ -236,7 +236,7 @@ test("at the end: caption says khatam and the result card is scrolled into view"
 
 test("9:16 phone layout (for screen-recording a reel): caption stays on screen", async () => {
   const dir = h.tmpReel("portrait");
-  const lines = Array.from({ length: 8 }, (_, i) => ({ n: i + 1, agent: "script", text: "Boss, lambi line " + (i + 1) + ". ".repeat(20) }));
+  const lines = Array.from({ length: 8 }, (_, i) => ({ n: i + 1, agent: "script", text: "Boss, long line " + (i + 1) + ". ".repeat(20) }));
   h.writeMeeting(dir, { ...BASE, status: "done", lines });
   const { page } = await open(dir);
   await page.setViewport({ width: 540, height: 960 });
@@ -252,7 +252,7 @@ test("9:16 phone layout (for screen-recording a reel): caption stays on screen",
 test("no meeting.js yet: a 🎬 Demo button runs the sample meeting (for class demos)", async () => {
   const dir = h.tmpReel("demobtn");
   const { page, errors } = await open(dir, { query: "poll=150&speed=20" });
-  await page.waitForFunction(() => /intezaar/i.test(document.getElementById("status").textContent));
+  await page.waitForFunction(() => /waiting/i.test(document.getElementById("status").textContent));
   await page.click("#start"); // real flow: overlay first, then the waiting screen with the demo button
   await page.waitForSelector("#demo-btn", { visible: true });
   await page.click("#demo-btn");

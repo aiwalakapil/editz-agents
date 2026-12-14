@@ -49,7 +49,7 @@
     var m = emptyMeeting();
     var errors = [];
     if (!isObj(input)) {
-      errors.push("meeting.js khali hai ya galat format mein hai");
+      errors.push("meeting.js is empty or in the wrong format");
       return { meeting: m, errors: errors };
     }
     if (str(input.title)) m.title = str(input.title);
@@ -59,39 +59,39 @@
     }
     if (input.status !== undefined) {
       if (input.status === "done" || input.status === "running") m.status = input.status;
-      else errors.push('status sirf "running" ya "done" ho sakta hai');
+      else errors.push('status can only be "running" or "done"');
     }
     if (input.working != null && input.working !== "") {
       var w = agentIdFrom(input.working);
       if (w) m.working = w;
-      else errors.push("working agent samajh nahi aaya: " + String(input.working));
+      else errors.push("unknown working agent: " + String(input.working));
     }
     if (m.status === "done") m.working = null;
 
-    if (input.lines !== undefined && !Array.isArray(input.lines)) errors.push("lines ek list honi chahiye");
+    if (input.lines !== undefined && !Array.isArray(input.lines)) errors.push("lines must be a list");
     var raw = Array.isArray(input.lines) ? input.lines : [];
     var byN = {};
     var pending = [];
     var maxN = 0;
     raw.forEach(function (l, i) {
       if (!isObj(l)) {
-        errors.push("line " + (i + 1) + " object nahi hai");
+        errors.push("line " + (i + 1) + " is not an object");
         return;
       }
       var text = str(l.text);
       if (!text) {
-        errors.push("line " + (i + 1) + " ka text khali hai");
+        errors.push("line " + (i + 1) + " has empty text");
         return;
       }
       var agent = agentIdFrom(l.agent);
       if (!agent) {
-        errors.push("line " + (i + 1) + ": agent '" + String(l.agent) + "' nahi pehchana, Team Lead dikhaya");
+        errors.push("line " + (i + 1) + ": agent '" + String(l.agent) + "' not recognised, shown as Team Lead");
         agent = "lead";
       }
       var line = { n: null, agent: agent, text: text, audio: str(l.audio) || null };
       if (typeof l.n === "number" && Number.isInteger(l.n) && l.n > 0) {
         line.n = l.n;
-        if (byN[l.n]) errors.push("line number " + l.n + " do baar hai, aakhri wali rakhi");
+        if (byN[l.n]) errors.push("line number " + l.n + " appears twice, kept the last one");
         byN[l.n] = line;
         if (l.n > maxN) maxN = l.n;
       } else {
@@ -224,12 +224,12 @@
   function parseMeetingScript(text) {
     var s = String(text == null ? "" : text);
     var m = /window\.EDITZ_MEETING\s*=\s*/.exec(s);
-    if (!m) return { ok: false, error: "window.EDITZ_MEETING nahi mila" };
+    if (!m) return { ok: false, error: "window.EDITZ_MEETING not found" };
     var body = s.slice(m.index + m[0].length).trim().replace(/;\s*$/, "");
     try {
       return { ok: true, data: JSON.parse(body) };
     } catch (e) {
-      return { ok: false, error: "meeting.js ka JSON galat hai: " + e.message };
+      return { ok: false, error: "meeting.js has invalid JSON: " + e.message };
     }
   }
   function meetingScript(data) {

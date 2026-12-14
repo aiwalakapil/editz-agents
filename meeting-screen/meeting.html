@@ -1,6 +1,6 @@
 <!-- Built by meeting-screen/build.js. Edit src/ files, then: npm run build -->
 <!doctype html>
-<html lang="hi">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -115,8 +115,8 @@ body {
   <button id="fullscreen" class="icon" title="Full screen (F)" aria-label="Full screen">⛶</button>
 </header>
 
-<p id="status" class="status" role="status">Meeting ka intezaar…</p>
-<p class="status"><button id="demo-btn" class="chip" hidden>🎬 Demo dekho (sample meeting)</button></p>
+<p id="status" class="status" role="status">Waiting for the meeting…</p>
+<p class="status"><button id="demo-btn" class="chip" hidden>🎬 Watch demo (sample meeting)</button></p>
 <p id="warn" class="warn" hidden></p>
 
 <main class="stage">
@@ -128,8 +128,8 @@ body {
       <h2>✅ Reel Pack ready</h2>
       <p><b>Hook:</b> <span id="r-hook"></span></p>
       <p><b>Keyword:</b> <span id="r-keyword"></span></p>
-      <p><b>Ab karo:</b> <span id="r-next"></span></p>
-      <button id="replay" class="btn small">🔁 Dobara suno</button>
+      <p><b>Do now:</b> <span id="r-next"></span></p>
+      <button id="replay" class="btn small">🔁 Play again</button>
     </section>
   </aside>
 </main>
@@ -143,11 +143,11 @@ body {
 <div id="overlay" class="overlay">
   <div class="card">
     <div class="big">🟢</div>
-    <h2>Editz AI Team ki meeting</h2>
-    <p>Har agent apni report bolega. Awaaz ke liye neeche dabao.</p>
-    <button id="start" class="btn">▶ Meeting shuru (awaaz ke saath)</button>
-    <button id="start-mute" class="btn ghost">🔇 Bina awaaz</button>
-    <p class="hint">Shortcut: Space = shuru · M = mute · F = full screen</p>
+    <h2>Editz AI Team meeting</h2>
+    <p>Each agent will speak its report. Press below to turn on sound.</p>
+    <button id="start" class="btn">▶ Start meeting (with sound)</button>
+    <button id="start-mute" class="btn ghost">🔇 No sound</button>
+    <p class="hint">Shortcut: Space = start · M = mute · F = full screen</p>
   </div>
 </div>
 
@@ -204,7 +204,7 @@ body {
     var m = emptyMeeting();
     var errors = [];
     if (!isObj(input)) {
-      errors.push("meeting.js khali hai ya galat format mein hai");
+      errors.push("meeting.js is empty or in the wrong format");
       return { meeting: m, errors: errors };
     }
     if (str(input.title)) m.title = str(input.title);
@@ -214,39 +214,39 @@ body {
     }
     if (input.status !== undefined) {
       if (input.status === "done" || input.status === "running") m.status = input.status;
-      else errors.push('status sirf "running" ya "done" ho sakta hai');
+      else errors.push('status can only be "running" or "done"');
     }
     if (input.working != null && input.working !== "") {
       var w = agentIdFrom(input.working);
       if (w) m.working = w;
-      else errors.push("working agent samajh nahi aaya: " + String(input.working));
+      else errors.push("unknown working agent: " + String(input.working));
     }
     if (m.status === "done") m.working = null;
 
-    if (input.lines !== undefined && !Array.isArray(input.lines)) errors.push("lines ek list honi chahiye");
+    if (input.lines !== undefined && !Array.isArray(input.lines)) errors.push("lines must be a list");
     var raw = Array.isArray(input.lines) ? input.lines : [];
     var byN = {};
     var pending = [];
     var maxN = 0;
     raw.forEach(function (l, i) {
       if (!isObj(l)) {
-        errors.push("line " + (i + 1) + " object nahi hai");
+        errors.push("line " + (i + 1) + " is not an object");
         return;
       }
       var text = str(l.text);
       if (!text) {
-        errors.push("line " + (i + 1) + " ka text khali hai");
+        errors.push("line " + (i + 1) + " has empty text");
         return;
       }
       var agent = agentIdFrom(l.agent);
       if (!agent) {
-        errors.push("line " + (i + 1) + ": agent '" + String(l.agent) + "' nahi pehchana, Team Lead dikhaya");
+        errors.push("line " + (i + 1) + ": agent '" + String(l.agent) + "' not recognised, shown as Team Lead");
         agent = "lead";
       }
       var line = { n: null, agent: agent, text: text, audio: str(l.audio) || null };
       if (typeof l.n === "number" && Number.isInteger(l.n) && l.n > 0) {
         line.n = l.n;
-        if (byN[l.n]) errors.push("line number " + l.n + " do baar hai, aakhri wali rakhi");
+        if (byN[l.n]) errors.push("line number " + l.n + " appears twice, kept the last one");
         byN[l.n] = line;
         if (l.n > maxN) maxN = l.n;
       } else {
@@ -379,12 +379,12 @@ body {
   function parseMeetingScript(text) {
     var s = String(text == null ? "" : text);
     var m = /window\.EDITZ_MEETING\s*=\s*/.exec(s);
-    if (!m) return { ok: false, error: "window.EDITZ_MEETING nahi mila" };
+    if (!m) return { ok: false, error: "window.EDITZ_MEETING not found" };
     var body = s.slice(m.index + m[0].length).trim().replace(/;\s*$/, "");
     try {
       return { ok: true, data: JSON.parse(body) };
     } catch (e) {
-      return { ok: false, error: "meeting.js ka JSON galat hai: " + e.message };
+      return { ok: false, error: "meeting.js has invalid JSON: " + e.message };
     }
   }
   function meetingScript(data) {
@@ -451,7 +451,7 @@ body {
     nm.textContent = a.name;
     var st = document.createElement("div");
     st.className = "state";
-    st.textContent = id === "boss" ? "👑 Boss" : "intezaar mein";
+    st.textContent = id === "boss" ? "👑 Boss" : "waiting";
     var wv = document.createElement("div");
     wv.className = "wave";
     wv.innerHTML = "<i></i><i></i><i></i><i></i>";
@@ -489,7 +489,7 @@ body {
       t.el.classList.toggle("speaking", speakingAgent === id);
       t.el.classList.toggle("reported", hasLine && !working);
       t.state.textContent =
-        speakingAgent === id ? "bol raha hai 🔊" : working ? "kaam kar raha hai" : hasLine ? "✅ report di" : "intezaar mein";
+        speakingAgent === id ? "speaking 🔊" : working ? "working" : hasLine ? "✅ reported" : "waiting";
     });
     if (speakingAgent === "lead") tiles.boss.el.classList.add("speaking");
     else tiles.boss.el.classList.remove("speaking");
@@ -500,11 +500,11 @@ body {
     renderBoss(m.boss);
     $("live").hidden = m.status !== "running";
     if (m.status === "done") {
-      if (LIVE && !m.lines.length) $("status").textContent = "🎤 Bolo ya likho: aaj ki reel ka idea";
-      else if (LIVE && !(m.result.hook || m.result.keyword)) $("status").textContent = "✅ Ho gaya. Aage kya karein? 🎤 bolo ya likho";
-      else $("status").textContent = "✅ Meeting khatam · Reel Pack ready";
-    } else if (m.working) $("status").textContent = C.AGENTS[m.working].emoji + " " + C.AGENTS[m.working].name + " kaam kar raha hai…";
-    else $("status").textContent = LIVE ? "🧑‍💼 Team Lead soch raha hai…" : "🟢 Meeting chal rahi hai";
+      if (LIVE && !m.lines.length) $("status").textContent = "🎤 Speak or type: today's reel idea";
+      else if (LIVE && !(m.result.hook || m.result.keyword)) $("status").textContent = "✅ Done. What next? 🎤 Speak or type";
+      else $("status").textContent = "✅ Meeting over · Reel Pack ready";
+    } else if (m.working) $("status").textContent = C.AGENTS[m.working].emoji + " " + C.AGENTS[m.working].name + " is working…";
+    else $("status").textContent = LIVE ? "🧑‍💼 Team Lead is thinking…" : "🟢 Meeting in progress";
 
     var ol = $("transcript");
     if (ol.children.length !== m.lines.length || ol.dataset.sig !== sig(m)) {
@@ -563,7 +563,7 @@ body {
       if (meeting && meeting.status === "done" && meeting.lines.length && player.started && !player.queue.length) {
         var packed = meeting.result.hook || meeting.result.keyword;
         $("caption-who").textContent = "✅";
-        $("caption-text").textContent = LIVE && !packed ? "Ho gaya. Aage kya karein? 🎤 bolo ya likho" : "Meeting khatam. Reel Pack ready, files check karo.";
+        $("caption-text").textContent = LIVE && !packed ? "Done. What next? 🎤 Speak or type" : "Meeting over. Reel Pack ready, check the files.";
         scrollIntoSide($("result"));
       }
     }
@@ -639,7 +639,7 @@ body {
     var res = C.normalizeMeeting(raw);
     var fresh = C.newLines(meeting, res.meeting);
     meeting = res.meeting;
-    showWarn(res.errors.length ? "⚠️ meeting.js mein kuch gadbad: " + res.errors[0] : "");
+    showWarn(res.errors.length ? "⚠️ Problem in meeting.js: " + res.errors[0] : "");
     if (fresh.length && opts && opts.silent) dispatch({ type: "hush", lines: fresh });
     else if (fresh.length) dispatch({ type: "enqueue", lines: fresh });
     else render();
@@ -665,13 +665,13 @@ body {
     s.onload = function () {
       s.remove();
       if (window.EDITZ_MEETING !== undefined) { $("demo-btn").hidden = true; apply(window.EDITZ_MEETING); }
-      else showWarn("⚠️ meeting.js abhi likha ja raha hai ya galat hai. Purani screen dikh rahi hai…");
+      else showWarn("⚠️ meeting.js is being written or has an error. Showing the last good screen…");
       next();
     };
     s.onerror = function () {
       s.remove();
       if (!meeting) {
-        $("status").textContent = "Meeting ka intezaar… (meeting.js abhi nahi bana)";
+        $("status").textContent = "Waiting for the meeting… (meeting.js not made yet)";
         $("demo-btn").hidden = false;
       }
       next();
@@ -684,13 +684,14 @@ body {
   }
 
   // ---------- demo mode (?demo=1): sample meeting, no files ----------
+  // The team speaks Hinglish, so the demo does too (it is also shown in Hindi reels). English meaning after each line.
   var DEMO_LINES = [
-    ["research", "Boss, idea clear hai. 3 hooks diye, meri pick: viewer ka dard + frame 1 pe result."],
-    ["script", "Boss, 45 second ka skit ready. Hook: raat 11 baje client ka message."],
-    ["voice", "Boss, har character ki alag awaaz set. Turbo pe lagbhag 600 credits."],
-    ["visual", "Boss, 3 shots ke prompts ready. Thumbnail mein tumhara face."],
-    ["editor", "Boss, edit plan ready. Captions bade, har 2 second pe cut."],
-    ["dm", "Boss, keyword CLIENT ka flow ready. Follow gate bhi laga diya."],
+    ["research", "Boss, idea clear hai. 3 hooks diye, meri pick: viewer ka dard + frame 1 pe result."], // The idea is clear. I gave 3 hooks, my pick: the viewer's pain + the result in frame 1.
+    ["script", "Boss, 45 second ka skit ready. Hook: raat 11 baje client ka message."], // The 45-second skit is ready. Hook: a client message at 11 PM.
+    ["voice", "Boss, har character ki alag awaaz set. Turbo pe lagbhag 600 credits."], // Every character has its own voice. About 600 credits on Turbo.
+    ["visual", "Boss, 3 shots ke prompts ready. Thumbnail mein tumhara face."], // Prompts for 3 shots are ready. Your face goes in the thumbnail.
+    ["editor", "Boss, edit plan ready. Captions bade, har 2 second pe cut."], // Edit plan ready. Big captions, a cut every 2 seconds.
+    ["dm", "Boss, keyword CLIENT ka flow ready. Follow gate bhi laga diya."], // The CLIENT keyword flow is ready. Follow gate added too.
   ];
   function demo() {
     var steps = [];
@@ -710,7 +711,7 @@ body {
         status: last ? "done" : "running",
         working: st.working,
         lines: st.lines,
-        result: { hook: "Raat 11 baje client ka message…", keyword: "CLIENT", next: "/voice chalao, phir edit" },
+        result: { hook: "Raat 11 baje client ka message…", keyword: "CLIENT", next: "/voice chalao, phir edit" }, // hook: "A client message at 11 PM…", next: "Run /voice, then edit"
       });
       i += 1;
       if (!last) setTimeout(tick, POLL);
@@ -769,7 +770,7 @@ body {
   if (DEMO) demo();
   else if (LIVE) {
     $("overlay").hidden = true; // live app: the first click/Enter in the talk bar unlocks sound
-    $("status").textContent = "🎤 Bolo ya likho: aaj ki reel ka idea";
+    $("status").textContent = "🎤 Speak or type: today's reel idea";
   }
   else poll();
 })();
